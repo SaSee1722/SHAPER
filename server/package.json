@@ -1,0 +1,14 @@
+{
+  "name": "shaper-ai-backend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Secure AI proxy for the SHAPER app. Holds provider API keys; the mobile app never sees them.",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env src/index.ts",
+    "dev": "node --watch --env-file-if-exists=.env src/index.ts"
+  }
+}

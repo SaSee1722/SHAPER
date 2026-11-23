@@ -1,0 +1,434 @@
+import { Ionicons } from '@expo/vector-icons';
+import {
+  AudioModule,
+  RecordingPresets,
+  setAudioModeAsync,
+  useAudioRecorder,
+  useAudioRecorderState,
+} from 'expo-audio';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  ActivityIndicator,
+  Alert,
+  FlatList,
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
+import { colors, radius, spacing, typography } from '@/constants/theme';
+import { getProposal } from '@/database/repositories';
+import { transcribeAudioFile } from '@/services/ai/client';
+import type { ChatMessage, Proposal } from '@/types';
+import { ProposalCard } from './ProposalCard';
+
+interface ChatThreadProps {
+  messages: ChatMessage[];
+  sending: boolean;
+  errorText: string | null;
+  placeholder?: string;
+  quickPrompts?: string[];
+  allowSkip?: boolean;
+  backendConfigured?: boolean;
+  backendReachable?: boolean;
+  onOpenSettings?: () => void;
+  onRetry?: () => void;
+  onSend: (text: string) => Promise<void>;
+  onApproveProposal: (id: string) => Promise<void>;
+  onRejectProposal: (id: string) => Promise<void>;
+}
+
+export function ChatThread({
+  messages,
+  sending,
+  errorText,
+  placeholder = 'Message SHAPER...',
+  quickPrompts,
+  allowSkip,
+  backendConfigured = true,
+  backendReachable = true,
+  onOpenSettings,
+  onRetry,
+  onSend,
+  onApproveProposal,
+  onRejectProposal,
+}: ChatThreadProps) {
+  const [input, setInput] = useState('');
+  const [transcribing, setTranscribing] = useState(false);
+  const [proposalsById, setProposalsById] = useState<Record<string, Proposal>>({});
+  const listRef = useRef<FlatList<ChatMessage>>(null);
+
+  const audioRecorder = useAudioRecorder(RecordingPresets.HIGH_QUALITY);
+  const recorderState = useAudioRecorderState(audioRecorder);
+
+  const visibleMessages = useMemo(
+    () =>
+      messages.filter(
+        (m) =>
+          (m.role === 'user' || m.role === 'assistant') &&
+          !m.meta?.hidden &&
+          (m.content || (m.meta?.proposalIds as string[] | undefined)?.length)
+      ),
+    [messages]
+  );
+
+  // Load any proposals attached to messages so approval cards stay live.
+  useEffect(() => {
+    let active = true;
+    const ids = new Set<string>();
+    for (const m of visibleMessages) {
+      const list = m.meta?.proposalIds;
+      if (Array.isArray(list)) {
+        for (const id of list) if (typeof id === 'string') ids.add(id);
+      }
+    }
+    if (ids.size === 0) return;
+    (async () => {
+      const loaded: Record<string, Proposal> = {};
+      for (const id of ids) {
+        const p = await getProposal(id);
+        if (p) loaded[id] = p;
+      }
+      if (active) setProposalsById(loaded);
+    })();
+    return () => {
+      active = false;
+    };
+  }, [visibleMessages]);
+
+  const refreshProposal = async (id: string) => {
+    const p = await getProposal(id);
+    if (p) setProposalsById((prev) => ({ ...prev, [id]: p }));
+  };
+
+  const handleSendText = async (override?: string) => {
+    const text = (override ?? input).trim();
+    if (!text || sending) return;
+    if (!override) setInput('');
+    await onSend(text);
+  };
+
+  const toggleRecording = async () => {
+    if (transcribing || sending) return;
+    if (recorderState.isRecording) {
+      try {
+        setTranscribing(true);
+        await audioRecorder.stop();
+        const uri = audioRecorder.uri;
+        if (uri) {
+          const text = await transcribeAudioFile(uri);
+          if (text) {
+            setInput((prev) => (prev ? `${prev} ${text}` : text));
+          } else {
+            Alert.alert('Voice input', 'No speech detected in that clip.');
+          }
+        }
+      } catch (err) {
+        Alert.alert(
+          'Voice transcription unavailable',
+          err instanceof Error ? err.message : 'Check server transcription settings.'
+        );
+      } finally {
+        setTranscribing(false);
+      }
+      return;
+    }
+
+    try {
+      const perm = await AudioModule.requestRecordingPermissionsAsync();
+      if (!perm.granted) {
+        Alert.alert('Microphone permission', 'Please enable microphone access to use voice input.');
+        return;
+      }
+      await setAudioModeAsync({ playsInSilentMode: true, allowsRecording: true });
+      await audioRecorder.prepareToRecordAsync();
+      audioRecorder.record();
+    } catch (err) {
+      Alert.alert('Microphone error', err instanceof Error ? err.message : 'Could not start recording.');
+    }
+  };
+
+  const showSetupBanner = !backendReachable || !backendConfigured;
+
+  return (
+    <KeyboardAvoidingView
+      style={styles.flex}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      keyboardVerticalOffset={Platform.OS === 'ios' ? 88 : 0}
+    >
+      {showSetupBanner ? (
+        <Pressable onPress={onOpenSettings} style={styles.statusBanner}>
+          <Ionicons name="cloud-offline-outline" size={16} color={colors.warning} />
+          <Text style={styles.statusBannerText}>
+            {!backendReachable
+              ? 'AI backend not reachable. Start server/ or configure URL in Settings.'
+              : 'AI provider API key not configured on server (LLM_API_KEY). Tap to check Settings.'}
+          </Text>
+          {onOpenSettings ? <Ionicons name="chevron-forward" size={15} color={colors.warning} /> : null}
+        </Pressable>
+      ) : null}
+
+      <FlatList
+        ref={listRef}
+        data={visibleMessages}
+        keyExtractor={(item) => item.id}
+        contentContainerStyle={styles.listContent}
+        onContentSizeChange={() => listRef.current?.scrollToEnd({ animated: true })}
+        renderItem={({ item }) => {
+          const isUser = item.role === 'user';
+          const proposalIds = Array.isArray(item.meta?.proposalIds) ? (item.meta?.proposalIds as string[]) : [];
+          return (
+            <View style={[styles.msgWrap, isUser ? styles.msgWrapUser : styles.msgWrapAssistant]}>
+              {item.content ? (
+                <View style={[styles.bubble, isUser ? styles.bubbleUser : styles.bubbleAssistant]}>
+                  <Text style={[styles.bubbleText, isUser ? styles.bubbleTextUser : styles.bubbleTextAssistant]}>
+                    {item.content}
+                  </Text>
+                </View>
+              ) : null}
+              {proposalIds.map((pid) => {
+                const prop = proposalsById[pid];
+                if (!prop) return null;
+                return (
+                  <View key={pid} style={styles.proposalWrap}>
+                    <ProposalCard
+                      proposal={prop}
+                      onApprove={async (id) => {
+                        await onApproveProposal(id);
+                        await refreshProposal(id);
+                      }}
+                      onReject={async (id) => {
+                        await onRejectProposal(id);
+                        await refreshProposal(id);
+                      }}
+                    />
+                  </View>
+                );
+              })}
+            </View>
+          );
+        }}
+        ListFooterComponent={
+          sending ? (
+            <View style={[styles.msgWrap, styles.msgWrapAssistant]}>
+              <View style={[styles.bubble, styles.bubbleAssistant, styles.typingBubble]}>
+                <ActivityIndicator size="small" color={colors.textSecondary} />
+                <Text style={styles.typingText}>Thinking…</Text>
+              </View>
+            </View>
+          ) : errorText ? (
+            <View style={styles.errorBox}>
+              <Text style={styles.errorText}>{errorText}</Text>
+              {onRetry ? (
+                <Pressable onPress={onRetry} style={styles.retryBtn}>
+                  <Ionicons name="refresh-outline" size={14} color={colors.danger} />
+                  <Text style={styles.retryText}>Retry</Text>
+                </Pressable>
+              ) : null}
+            </View>
+          ) : undefined
+        }
+      />
+
+      {quickPrompts?.length || allowSkip ? (
+        <View style={styles.quickRow}>
+          {allowSkip ? (
+            <Pressable
+              onPress={() => handleSendText('Skip this question')}
+              disabled={sending}
+              style={styles.quickChip}
+            >
+              <Text style={styles.quickChipText}>Skip</Text>
+            </Pressable>
+          ) : null}
+          {quickPrompts?.map((q) => (
+            <Pressable
+              key={q}
+              onPress={() => handleSendText(q)}
+              disabled={sending}
+              style={styles.quickChip}
+            >
+              <Text style={styles.quickChipText}>{q}</Text>
+            </Pressable>
+          ))}
+        </View>
+      ) : null}
+
+      <View style={styles.composerBar}>
+        <Pressable
+          onPress={toggleRecording}
+          disabled={sending || transcribing}
+          style={({ pressed }) => [
+            styles.micBtn,
+            recorderState.isRecording && styles.micBtnRecording,
+            pressed && styles.pressed,
+          ]}
+          accessibilityLabel={recorderState.isRecording ? 'Stop recording' : 'Voice input'}
+        >
+          {transcribing ? (
+            <ActivityIndicator size="small" color={colors.accent} />
+          ) : (
+            <Ionicons
+              name={recorderState.isRecording ? 'stop' : 'mic-outline'}
+              size={20}
+              color={recorderState.isRecording ? '#FFFFFF' : colors.textSecondary}
+            />
+          )}
+        </Pressable>
+
+        <TextInput
+          value={input}
+          onChangeText={setInput}
+          placeholder={recorderState.isRecording ? 'Listening… tap stop when done' : placeholder}
+          placeholderTextColor={colors.textTertiary}
+          style={styles.input}
+          multiline
+          maxLength={2000}
+          returnKeyType="default"
+        />
+
+        <Pressable
+          onPress={() => handleSendText()}
+          disabled={!input.trim() || sending}
+          style={({ pressed }) => [
+            styles.sendBtn,
+            (!input.trim() || sending) && styles.sendBtnDisabled,
+            pressed && styles.pressed,
+          ]}
+          accessibilityLabel="Send message"
+        >
+          <Ionicons name="arrow-up" size={18} color="#FFFFFF" />
+        </Pressable>
+      </View>
+    </KeyboardAvoidingView>
+  );
+}
+
+const styles = StyleSheet.create({
+  flex: { flex: 1 },
+  statusBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    backgroundColor: colors.warningSoft,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.sm,
+    borderBottomWidth: 1,
+    borderBottomColor: '#EED9AC',
+  },
+  statusBannerText: {
+    flex: 1,
+    fontSize: 12,
+    color: '#7E5409',
+  },
+  listContent: {
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.md,
+    gap: spacing.sm,
+  },
+  msgWrap: { maxWidth: '86%', marginBottom: 4 },
+  msgWrapUser: { alignSelf: 'flex-end', alignItems: 'flex-end' },
+  msgWrapAssistant: { alignSelf: 'flex-start', alignItems: 'flex-start' },
+  bubble: {
+    paddingHorizontal: spacing.md + 2,
+    paddingVertical: spacing.sm + 3,
+    borderRadius: radius.lg,
+  },
+  bubbleUser: {
+    backgroundColor: colors.userBubble,
+    borderBottomRightRadius: 4,
+  },
+  bubbleAssistant: {
+    backgroundColor: colors.assistantBubble,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderBottomLeftRadius: 4,
+  },
+  bubbleText: { ...typography.body },
+  bubbleTextUser: { color: '#FFFFFF' },
+  bubbleTextAssistant: { color: colors.text },
+  typingBubble: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  typingText: { ...typography.caption, color: colors.textSecondary },
+  proposalWrap: { width: 310, maxWidth: '100%', marginTop: 4 },
+  errorBox: {
+    backgroundColor: colors.dangerSoft,
+    borderRadius: radius.md,
+    padding: spacing.md,
+    marginTop: spacing.xs,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.sm,
+  },
+  errorText: { fontSize: 13, color: colors.danger, flex: 1 },
+  retryBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: '#FFFFFF',
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: radius.pill,
+  },
+  retryText: { fontSize: 12, fontWeight: '600', color: colors.danger },
+  quickRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: spacing.xs + 2,
+    paddingHorizontal: spacing.lg,
+    paddingBottom: spacing.xs,
+  },
+  quickChip: {
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.pill,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+  },
+  quickChipText: { fontSize: 12, fontWeight: '500', color: colors.text },
+  composerBar: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    gap: spacing.sm,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm + 2,
+    backgroundColor: colors.surface,
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+  },
+  micBtn: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: colors.surfaceMuted,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  micBtnRecording: { backgroundColor: colors.danger },
+  input: {
+    flex: 1,
+    minHeight: 38,
+    maxHeight: 110,
+    backgroundColor: colors.background,
+    borderRadius: radius.lg,
+    paddingHorizontal: spacing.md,
+    paddingTop: Platform.OS === 'ios' ? 9 : 7,
+    paddingBottom: Platform.OS === 'ios' ? 9 : 7,
+    fontSize: 15,
+    color: colors.text,
+  },
+  sendBtn: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: colors.accent,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  sendBtnDisabled: { backgroundColor: colors.textTertiary },
+  pressed: { opacity: 0.75 },
+});

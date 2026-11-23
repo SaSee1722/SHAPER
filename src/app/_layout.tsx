@@ -1,0 +1,98 @@
+import * as Notifications from 'expo-notifications';
+import { Stack, router, useSegments } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+import React, { useEffect, useState } from 'react';
+import { ActivityIndicator, Platform, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { colors, typography } from '@/constants/theme';
+import { useAppStore } from '@/store/useAppStore';
+
+export default function RootLayout() {
+  const { initialized, welcomeSeen, initialize, setPendingAssistantPrompt } = useAppStore();
+  const [splashDone, setSplashDone] = useState(false);
+  const segments = useSegments();
+
+  useEffect(() => {
+    void initialize();
+    const timer = setTimeout(() => setSplashDone(true), 800);
+    return () => clearTimeout(timer);
+  }, [initialize]);
+
+  // First launch -> Get Started pages; subsequent launches -> directly to Today.
+  useEffect(() => {
+    if (!initialized || !splashDone) return;
+    const inWelcome = segments[0] === 'welcome';
+    if (!welcomeSeen && !inWelcome) {
+      router.replace('/welcome');
+    } else if (welcomeSeen && inWelcome) {
+      router.replace('/(tabs)');
+    }
+  }, [initialized, splashDone, welcomeSeen, segments]);
+
+  // Handle tapping a local notification (e.g., evening daily review reminder).
+  useEffect(() => {
+    if (Platform.OS === 'web') return;
+    const sub = Notifications.addNotificationResponseReceivedListener((response) => {
+      const data = response.notification.request.content.data as Record<string, unknown> | undefined;
+      if (data?.kind === 'daily_review') {
+        setPendingAssistantPrompt({
+          mode: 'review',
+          text: "Let's do my evening daily review.",
+          autoSend: true,
+        });
+        router.push('/(tabs)/assistant');
+      } else {
+        router.push('/(tabs)');
+      }
+    });
+    return () => sub.remove();
+  }, [setPendingAssistantPrompt]);
+
+  if (!initialized || !splashDone) {
+    return (
+      <SafeAreaProvider>
+        <StatusBar style="dark" />
+        <View style={styles.splash}>
+          <Text style={styles.splashTitle}>SHAPER</Text>
+          <Text style={styles.splashTag}>Personal Life Companion</Text>
+          <ActivityIndicator size="small" color={colors.accent} style={styles.splashLoader} />
+        </View>
+      </SafeAreaProvider>
+    );
+  }
+
+  return (
+    <SafeAreaProvider>
+      <StatusBar style="dark" />
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="welcome" options={{ gestureEnabled: false }} />
+        <Stack.Screen name="settings" options={{ presentation: 'modal' }} />
+      </Stack>
+    </SafeAreaProvider>
+  );
+}
+
+const styles = StyleSheet.create({
+  splash: {
+    flex: 1,
+    backgroundColor: colors.background,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+  },
+  splashTitle: {
+    ...typography.display,
+    fontSize: 32,
+    color: colors.text,
+    letterSpacing: 4,
+  },
+  splashTag: {
+    ...typography.caption,
+    color: colors.textSecondary,
+    letterSpacing: 0.6,
+  },
+  splashLoader: {
+    marginTop: 18,
+  },
+});
