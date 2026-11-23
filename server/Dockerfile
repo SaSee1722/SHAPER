@@ -1,6 +1,7 @@
-FROM node:24-alpine
+FROM node:24-slim
 WORKDIR /app
-COPY package.json ./
+COPY package.json package-lock.json* ./
+RUN npm install --omit=dev --no-audit --no-fund
 COPY src ./src
 ENV NODE_ENV=production
 EXPOSE 8787

@@ -11,6 +11,12 @@ export interface ServerConfig {
     timeoutMs: number;
   };
   transcription: { apiKey: string | null; baseUrl: string; model: string | null };
+  livekit: {
+    url: string | null;
+    apiKey: string | null;
+    apiSecret: string | null;
+    sttModel: string;
+  };
   fdcApiKey: string;
 }
 
@@ -41,8 +47,14 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
     },
     transcription: {
       apiKey: env.TRANSCRIBE_API_KEY?.trim() || llmKey,
-      baseUrl: trimSlash(env.TRANSCRIBE_BASE_URL || llmBase),
+      baseUrl: trimSlash(env.TRANSCRIBE_BASE_URL?.trim() || llmBase),
       model: env.TRANSCRIBE_MODEL?.trim() || null,
+    },
+    livekit: {
+      url: env.LIVEKIT_URL?.trim() || null,
+      apiKey: env.LIVEKIT_API_KEY?.trim() || null,
+      apiSecret: env.LIVEKIT_API_SECRET?.trim() || null,
+      sttModel: env.LIVEKIT_STT_MODEL?.trim() || 'deepgram/nova-3:multi',
     },
     fdcApiKey: env.FDC_API_KEY?.trim() || 'DEMO_KEY',
   };

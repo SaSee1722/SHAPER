@@ -227,6 +227,7 @@ export function AssistantScreen() {
         allowSkip={mode === 'onboarding' && hasAssistantReply && !sending}
         backendReachable={backendHealth ? backendHealth.reachable : true}
         backendConfigured={backendHealth ? backendHealth.aiConfigured : true}
+        livekitConfigured={Boolean(backendHealth?.livekitConfigured)}
         onOpenSettings={() => router.push('/settings')}
         onRetry={handleRetry}
         quickPrompts={

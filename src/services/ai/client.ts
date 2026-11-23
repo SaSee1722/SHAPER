@@ -8,6 +8,7 @@ export interface BackendHealth {
   aiConfigured: boolean;
   model: string | null;
   transcriptionConfigured: boolean;
+  livekitConfigured: boolean;
   error?: string;
 }
 
@@ -32,6 +33,7 @@ export async function checkBackendHealth(): Promise<BackendHealth> {
         aiConfigured: false,
         model: null,
         transcriptionConfigured: false,
+        livekitConfigured: false,
         error: `Backend responded with HTTP ${res.status}`,
       };
     }
@@ -41,6 +43,7 @@ export async function checkBackendHealth(): Promise<BackendHealth> {
       aiConfigured: Boolean(data?.ai?.configured),
       model: data?.ai?.model ?? null,
       transcriptionConfigured: Boolean(data?.transcription?.configured),
+      livekitConfigured: Boolean(data?.livekit?.configured),
     };
   } catch (err) {
     return {
@@ -48,9 +51,32 @@ export async function checkBackendHealth(): Promise<BackendHealth> {
       aiConfigured: false,
       model: null,
       transcriptionConfigured: false,
+      livekitConfigured: false,
       error: err instanceof Error ? err.message : 'Cannot reach AI backend',
     };
   }
+}
+
+export async function fetchLiveKitToken(): Promise<{ url: string; token: string; roomName: string }> {
+  const baseUrl = await getBackendUrl();
+  const token = await getClientToken();
+  const headers: Record<string, string> = { 'content-type': 'application/json' };
+  if (token) headers['authorization'] = `Bearer ${token}`;
+
+  let res: Response;
+  try {
+    res = await fetch(`${baseUrl}/v1/livekit/token`, { method: 'POST', headers });
+  } catch {
+    throw new AIServiceError('UNREACHABLE', `Cannot connect to SHAPER AI backend at ${baseUrl}.`);
+  }
+  const data = await res.json().catch(() => null);
+  if (!res.ok) {
+    throw new AIServiceError(
+      res.status === 503 ? 'UNCONFIGURED' : 'UPSTREAM',
+      data?.error?.message || `LiveKit token error (${res.status})`
+    );
+  }
+  return data as { url: string; token: string; roomName: string };
 }
 
 export interface ChatPayloadMessage {

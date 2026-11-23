@@ -24,6 +24,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, radius, spacing, typography } from '@/constants/theme';
 import { getProposal } from '@/database/repositories';
 import { transcribeAudioFile } from '@/services/ai/client';
+import { type LiveVoiceSession, startLiveKitVoiceStream } from '@/services/voice/livekitVoice';
 import type { ChatMessage, Proposal } from '@/types';
 import { ProposalCard } from './ProposalCard';
 
@@ -36,6 +37,7 @@ interface ChatThreadProps {
   allowSkip?: boolean;
   backendConfigured?: boolean;
   backendReachable?: boolean;
+  livekitConfigured?: boolean;
   onOpenSettings?: () => void;
   onRetry?: () => void;
   onSend: (text: string) => Promise<void>;
@@ -52,6 +54,7 @@ export function ChatThread({
   allowSkip,
   backendConfigured = true,
   backendReachable = true,
+  livekitConfigured = false,
   onOpenSettings,
   onRetry,
   onSend,
@@ -60,13 +63,24 @@ export function ChatThread({
 }: ChatThreadProps) {
   const [input, setInput] = useState('');
   const [transcribing, setTranscribing] = useState(false);
+  const [liveListening, setLiveListening] = useState(false);
+  const [connectingVoice, setConnectingVoice] = useState(false);
   const [keyboardOpen, setKeyboardOpen] = useState(false);
   const [proposalsById, setProposalsById] = useState<Record<string, Proposal>>({});
   const listRef = useRef<FlatList<ChatMessage>>(null);
+  const liveSessionRef = useRef<LiveVoiceSession | null>(null);
+  const voiceBaseRef = useRef('');
+  const voiceCommittedRef = useRef('');
   const insets = useSafeAreaInsets();
 
   const audioRecorder = useAudioRecorder(RecordingPresets.HIGH_QUALITY);
   const recorderState = useAudioRecorderState(audioRecorder);
+
+  useEffect(() => {
+    return () => {
+      void liveSessionRef.current?.stop();
+    };
+  }, []);
 
   useEffect(() => {
     const showEv = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
@@ -125,6 +139,11 @@ export function ChatThread({
   };
 
   const handleSendText = async (override?: string) => {
+    if (liveSessionRef.current) {
+      await liveSessionRef.current.stop();
+      liveSessionRef.current = null;
+      setLiveListening(false);
+    }
     const text = (override ?? input).trim();
     if (!text || sending) return;
     if (!override) setInput('');
@@ -132,7 +151,52 @@ export function ChatThread({
   };
 
   const toggleRecording = async () => {
-    if (transcribing || sending) return;
+    if (transcribing || connectingVoice || sending) return;
+
+    // LiveKit real-time streaming STT mode
+    if (liveListening && liveSessionRef.current) {
+      setConnectingVoice(true);
+      try {
+        await liveSessionRef.current.stop();
+      } finally {
+        liveSessionRef.current = null;
+        setLiveListening(false);
+        setConnectingVoice(false);
+      }
+      return;
+    }
+
+    if (livekitConfigured && Platform.OS !== 'web') {
+      setConnectingVoice(true);
+      voiceBaseRef.current = input.trim();
+      voiceCommittedRef.current = '';
+      try {
+        const session = await startLiveKitVoiceStream({
+          onTranscript: (text, isFinal) => {
+            const committed = voiceCommittedRef.current;
+            const nextSpeech = committed ? `${committed} ${text}` : text;
+            if (isFinal) voiceCommittedRef.current = nextSpeech;
+            const prefix = voiceBaseRef.current;
+            setInput(prefix ? `${prefix} ${nextSpeech}` : nextSpeech);
+          },
+          onError: (err) => {
+            Alert.alert('LiveKit voice error', err.message);
+          },
+        });
+        liveSessionRef.current = session;
+        setLiveListening(true);
+      } catch (err) {
+        Alert.alert(
+          'LiveKit voice unavailable',
+          err instanceof Error ? err.message : 'Could not connect to LiveKit voice stream.'
+        );
+      } finally {
+        setConnectingVoice(false);
+      }
+      return;
+    }
+
+    // Fallback: record file and transcribe via /v1/transcribe
     if (recorderState.isRecording) {
       try {
         setTranscribing(true);
@@ -287,21 +351,21 @@ export function ChatThread({
       >
         <Pressable
           onPress={toggleRecording}
-          disabled={sending || transcribing}
+          disabled={sending || transcribing || connectingVoice}
           style={({ pressed }) => [
             styles.micBtn,
-            recorderState.isRecording && styles.micBtnRecording,
+            (recorderState.isRecording || liveListening) && styles.micBtnRecording,
             pressed && styles.pressed,
           ]}
-          accessibilityLabel={recorderState.isRecording ? 'Stop recording' : 'Voice input'}
+          accessibilityLabel={recorderState.isRecording || liveListening ? 'Stop recording' : 'Voice input'}
         >
-          {transcribing ? (
+          {transcribing || connectingVoice ? (
             <ActivityIndicator size="small" color={colors.accent} />
           ) : (
             <Ionicons
-              name={recorderState.isRecording ? 'stop' : 'mic-outline'}
+              name={recorderState.isRecording || liveListening ? 'stop' : 'mic-outline'}
               size={20}
-              color={recorderState.isRecording ? '#FFFFFF' : colors.textSecondary}
+              color={recorderState.isRecording || liveListening ? '#FFFFFF' : colors.textSecondary}
             />
           )}
         </Pressable>
@@ -309,7 +373,13 @@ export function ChatThread({
         <TextInput
           value={input}
           onChangeText={setInput}
-          placeholder={recorderState.isRecording ? 'Listening… tap stop when done' : placeholder}
+          placeholder={
+            liveListening
+              ? 'Live voice active… speak now'
+              : recorderState.isRecording
+                ? 'Listening… tap stop when done'
+                : placeholder
+          }
           placeholderTextColor={colors.textTertiary}
           style={styles.input}
           multiline

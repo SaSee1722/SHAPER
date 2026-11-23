@@ -12,6 +12,7 @@
  */
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { loadConfig, type ServerConfig } from './config.ts';
+import { createLiveKitVoiceSession, isLiveKitConfigured } from './livekitVoice.ts';
 import { SAFETY_POLICY } from './safety.ts';
 
 const config = loadConfig();
@@ -281,6 +282,20 @@ async function handleNutrition(url: URL, res: ServerResponse) {
   send(res, 200, { source: 'USDA FoodData Central', query, foods });
 }
 
+async function handleLiveKitToken(res: ServerResponse) {
+  if (!isLiveKitConfigured(config)) {
+    throw new HttpError(503, 'LiveKit is not configured on the server (LIVEKIT_URL/KEY/SECRET missing).');
+  }
+  const roomName = `shaper-voice-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
+  const session = await createLiveKitVoiceSession(roomName, config);
+  send(res, 200, {
+    url: session.url,
+    token: session.userToken,
+    roomName: session.roomName,
+    sttModel: config.livekit.sttModel,
+  });
+}
+
 // ---------------------------------------------------------------------------
 // Server
 // ---------------------------------------------------------------------------
@@ -290,15 +305,21 @@ const server = createServer(async (req, res) => {
   try {
     if (req.method === 'OPTIONS') return send(res, 204, {});
     if (req.method === 'GET' && url.pathname === '/health') {
+      const livekitReady = isLiveKitConfigured(config);
       return send(res, 200, {
         ok: true,
         service: 'shaper-ai-backend',
         ai: { configured: Boolean(config.llm.apiKey), model: config.llm.apiKey ? config.llm.model : null },
         transcription: {
           configured: Boolean(
+            livekitReady ||
             (config.transcription.apiKey && config.transcription.model) ||
             (config.llm.apiKey && isGeminiProvider())
           ),
+        },
+        livekit: {
+          configured: livekitReady,
+          sttModel: livekitReady ? config.livekit.sttModel : null,
         },
         nutrition: { source: 'USDA FoodData Central', usingDemoKey: config.fdcApiKey === 'DEMO_KEY' },
         requiresClientToken: Boolean(config.clientToken),
@@ -309,6 +330,7 @@ const server = createServer(async (req, res) => {
     authorize(req, config);
 
     if (req.method === 'POST' && url.pathname === '/v1/chat') return await handleChat(req, res);
+    if (req.method === 'POST' && url.pathname === '/v1/livekit/token') return await handleLiveKitToken(res);
     if (req.method === 'POST' && url.pathname === '/v1/transcribe') return await handleTranscribe(req, res);
     if (req.method === 'GET' && url.pathname === '/v1/nutrition') return await handleNutrition(url, res);
 
