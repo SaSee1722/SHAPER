@@ -23,7 +23,7 @@ export async function checkBackendHealth(): Promise<BackendHealth> {
   const baseUrl = await getBackendUrl();
   try {
     const controller = new AbortController();
-    const t = setTimeout(() => controller.abort(), 5000);
+    const t = setTimeout(() => controller.abort(), 30000);
     const res = await fetch(`${baseUrl}/health`, { signal: controller.signal });
     clearTimeout(t);
     if (!res.ok) {

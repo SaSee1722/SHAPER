@@ -15,10 +15,16 @@
       "distribution": "internal",
       "android": {
         "buildType": "apk"
+      },
+      "env": {
+        "EXPO_PUBLIC_SHAPER_API_URL": "https://shaper-gws8.onrender.com"
       }
     },
     "production": {
-      "autoIncrement": true
+      "autoIncrement": true,
+      "env": {
+        "EXPO_PUBLIC_SHAPER_API_URL": "https://shaper-gws8.onrender.com"
+      }
     }
   },
   "submit": {
