@@ -194,6 +194,8 @@ export function AssistantScreen() {
       <ScreenHeader
         subtitle={subtitle}
         title="SHAPER"
+        leftIcon="chevron-back"
+        onLeftPress={() => router.navigate('/(tabs)')}
         secondaryRightIcon="create-outline"
         onSecondaryRightPress={startFreshChat}
         rightIcon="settings-outline"

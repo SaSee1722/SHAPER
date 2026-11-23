@@ -11,6 +11,7 @@ import {
   ActivityIndicator,
   Alert,
   FlatList,
+  Keyboard,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -19,6 +20,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, radius, spacing, typography } from '@/constants/theme';
 import { getProposal } from '@/database/repositories';
 import { transcribeAudioFile } from '@/services/ai/client';
@@ -58,11 +60,29 @@ export function ChatThread({
 }: ChatThreadProps) {
   const [input, setInput] = useState('');
   const [transcribing, setTranscribing] = useState(false);
+  const [keyboardOpen, setKeyboardOpen] = useState(false);
   const [proposalsById, setProposalsById] = useState<Record<string, Proposal>>({});
   const listRef = useRef<FlatList<ChatMessage>>(null);
+  const insets = useSafeAreaInsets();
 
   const audioRecorder = useAudioRecorder(RecordingPresets.HIGH_QUALITY);
   const recorderState = useAudioRecorderState(audioRecorder);
+
+  useEffect(() => {
+    const showEv = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
+    const hideEv = Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide';
+    const subShow = Keyboard.addListener(showEv, () => {
+      setKeyboardOpen(true);
+      setTimeout(() => listRef.current?.scrollToEnd({ animated: true }), 80);
+    });
+    const subHide = Keyboard.addListener(hideEv, () => {
+      setKeyboardOpen(false);
+    });
+    return () => {
+      subShow.remove();
+      subHide.remove();
+    };
+  }, []);
 
   const visibleMessages = useMemo(
     () =>
@@ -156,8 +176,8 @@ export function ChatThread({
   return (
     <KeyboardAvoidingView
       style={styles.flex}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      keyboardVerticalOffset={Platform.OS === 'ios' ? 88 : 0}
+      behavior="padding"
+      keyboardVerticalOffset={0}
     >
       {showSetupBanner ? (
         <Pressable onPress={onOpenSettings} style={styles.statusBanner}>
@@ -176,6 +196,8 @@ export function ChatThread({
         data={visibleMessages}
         keyExtractor={(item) => item.id}
         contentContainerStyle={styles.listContent}
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="interactive"
         onContentSizeChange={() => listRef.current?.scrollToEnd({ animated: true })}
         renderItem={({ item }) => {
           const isUser = item.role === 'user';
@@ -257,7 +279,12 @@ export function ChatThread({
         </View>
       ) : null}
 
-      <View style={styles.composerBar}>
+      <View
+        style={[
+          styles.composerBar,
+          { paddingBottom: keyboardOpen ? spacing.sm + 2 : Math.max(spacing.sm + 2, insets.bottom) },
+        ]}
+      >
         <Pressable
           onPress={toggleRecording}
           disabled={sending || transcribing}

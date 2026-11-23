@@ -156,18 +156,75 @@ async function handleChat(req: IncomingMessage, res: ServerResponse) {
   });
 }
 
+function isGeminiProvider() {
+  return (
+    config.llm.baseUrl.includes('generativelanguage.googleapis.com') ||
+    Boolean(config.llm.apiKey?.startsWith('AIza') || config.llm.apiKey?.startsWith('AQ.'))
+  );
+}
+
 async function handleTranscribe(req: IncomingMessage, res: ServerResponse) {
-  if (!config.transcription.apiKey || !config.transcription.model) {
-    throw new HttpError(503, 'Voice transcription is not configured on the server (TRANSCRIBE_MODEL / key missing).');
+  const useOpenAICompat = Boolean(config.transcription.apiKey && config.transcription.model);
+  const useGeminiNative = !useOpenAICompat && Boolean(config.llm.apiKey) && isGeminiProvider();
+
+  if (!useOpenAICompat && !useGeminiNative) {
+    throw new HttpError(503, 'Voice transcription is not configured on the server.');
   }
+
   const audio = await readBody(req, 20 * 1024 * 1024);
   if (audio.length < 1000) throw new HttpError(400, 'Audio recording is empty or too short');
   const filename = String(req.headers['x-audio-filename'] || 'recording.m4a').replace(/[^\w.\-]/g, '');
-  const mime = String(req.headers['content-type'] || 'audio/m4a');
+  const rawMime = String(req.headers['content-type'] || 'audio/mp4').split(';')[0].trim();
+
+  if (useGeminiNative) {
+    // Gemini expects standard IANA audio MIME types like audio/mp4 (rather than audio/m4a).
+    const mime = rawMime === 'audio/m4a' || rawMime === 'audio/x-m4a' ? 'audio/mp4' : rawMime;
+    const model = config.transcription.model || 'gemini-3.5-transcribe';
+    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+    const upstream = await fetchWithTimeout(
+      endpoint,
+      {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          'x-goog-api-key': config.llm.apiKey!,
+        },
+        body: JSON.stringify({
+          contents: [
+            {
+              parts: [
+                {
+                  text: 'Transcribe the exact spoken words in this audio. Output only the plain transcript text with normal punctuation. If there is no intelligible human speech, output an empty string.',
+                },
+                {
+                  inline_data: {
+                    mime_type: mime,
+                    data: audio.toString('base64'),
+                  },
+                },
+              ],
+            },
+          ],
+        }),
+      },
+      60_000
+    );
+    const text = await upstream.text();
+    if (!upstream.ok) {
+      console.error(`[transcribe-gemini] upstream ${upstream.status}: ${text.slice(0, 500)}`);
+      throw new HttpError(502, `Transcription provider error (${upstream.status})`);
+    }
+    const data = safeParse(text) as any;
+    const parts = data?.candidates?.[0]?.content?.parts;
+    const transcript = Array.isArray(parts)
+      ? parts.map((p: any) => (typeof p?.text === 'string' ? p.text : '')).join(' ').trim()
+      : '';
+    return send(res, 200, { text: transcript });
+  }
 
   const form = new FormData();
-  form.append('file', new Blob([new Uint8Array(audio)], { type: mime }), filename);
-  form.append('model', config.transcription.model);
+  form.append('file', new Blob([new Uint8Array(audio)], { type: rawMime }), filename);
+  form.append('model', config.transcription.model!);
   form.append('response_format', 'json');
 
   const upstream = await fetchWithTimeout(`${config.transcription.baseUrl}/audio/transcriptions`, {
@@ -237,7 +294,12 @@ const server = createServer(async (req, res) => {
         ok: true,
         service: 'shaper-ai-backend',
         ai: { configured: Boolean(config.llm.apiKey), model: config.llm.apiKey ? config.llm.model : null },
-        transcription: { configured: Boolean(config.transcription.apiKey && config.transcription.model) },
+        transcription: {
+          configured: Boolean(
+            (config.transcription.apiKey && config.transcription.model) ||
+            (config.llm.apiKey && isGeminiProvider())
+          ),
+        },
         nutrition: { source: 'USDA FoodData Central', usingDemoKey: config.fdcApiKey === 'DEMO_KEY' },
         requiresClientToken: Boolean(config.clientToken),
       });

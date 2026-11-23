@@ -8,6 +8,7 @@ export default function TabsLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
+        tabBarHideOnKeyboard: true,
         tabBarActiveTintColor: colors.accent,
         tabBarInactiveTintColor: colors.textTertiary,
         tabBarStyle: {
@@ -45,6 +46,7 @@ export default function TabsLayout() {
         name="assistant"
         options={{
           title: 'Assistant',
+          tabBarStyle: { display: 'none' },
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="chatbubble-outline" size={size - 1} color={typeof color === 'string' ? color : colors.textTertiary} />
           ),

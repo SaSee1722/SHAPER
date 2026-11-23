@@ -6,6 +6,8 @@ import { colors, spacing, typography } from '@/constants/theme';
 interface ScreenHeaderProps {
   title: string;
   subtitle?: string;
+  leftIcon?: keyof typeof Ionicons.glyphMap;
+  onLeftPress?: () => void;
   rightIcon?: keyof typeof Ionicons.glyphMap;
   onRightPress?: () => void;
   rightBadge?: boolean;
@@ -16,6 +18,8 @@ interface ScreenHeaderProps {
 export function ScreenHeader({
   title,
   subtitle,
+  leftIcon,
+  onLeftPress,
   rightIcon,
   onRightPress,
   rightBadge,
@@ -24,6 +28,15 @@ export function ScreenHeader({
 }: ScreenHeaderProps) {
   return (
     <View style={styles.row}>
+      {leftIcon && onLeftPress ? (
+        <Pressable
+          onPress={onLeftPress}
+          style={({ pressed }) => [styles.iconBtn, styles.leftBtn, pressed && styles.pressed]}
+          accessibilityRole="button"
+        >
+          <Ionicons name={leftIcon} size={20} color={colors.text} />
+        </Pressable>
+      ) : null}
       <View style={styles.textWrap}>
         {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
         <Text style={styles.title} numberOfLines={1}>
@@ -75,6 +88,7 @@ const styles = StyleSheet.create({
     color: colors.text,
   },
   actions: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  leftBtn: { marginRight: spacing.md },
   iconBtn: {
     width: 38,
     height: 38,
