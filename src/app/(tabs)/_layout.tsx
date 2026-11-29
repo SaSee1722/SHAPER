@@ -111,7 +111,7 @@ function TactileKeycapBar({ state, navigateToTab, insets }: TabBarProps) {
                       <Ionicons
                         name={isFocused ? meta.activeIcon : meta.icon}
                         size={16}
-                        color={isFocused ? '#064E3B' : '#2C3340'}
+                        color={isFocused ? '#0A0A0A' : '#2C3340'}
                       />
                       <Text
                         numberOfLines={1}
@@ -197,8 +197,8 @@ const styles = StyleSheet.create({
     borderBottomColor: '#F2F4F8',
   },
   keyWellActive: {
-    backgroundColor: '#1E5E43',
-    borderTopColor: '#13422E',
+    backgroundColor: '#5B6270',
+    borderTopColor: '#484E5A',
   },
   // Deepest 3D keycap bottom shadow lip
   keycapOuter3D: {
@@ -212,12 +212,12 @@ const styles = StyleSheet.create({
     elevation: 4,
   },
   keycapOuter3DActive: {
-    backgroundColor: '#15803D',
+    backgroundColor: '#5B6270',
     paddingBottom: 2.5,
     transform: [{ translateY: 2.5 }],
-    shadowColor: '#10B981',
-    shadowOpacity: 0.35,
-    shadowRadius: 6,
+    shadowColor: '#0F172A',
+    shadowOpacity: 0.14,
+    shadowRadius: 3,
   },
   keycapOuter3DPressed: {
     paddingBottom: 1.5,
@@ -232,7 +232,7 @@ const styles = StyleSheet.create({
     paddingTop: 1,
   },
   keycapMidSkirtActive: {
-    backgroundColor: '#86EFAC',
+    backgroundColor: '#C4CAD6',
     paddingBottom: 1.5,
   },
   // Top keycap dish face
@@ -254,11 +254,11 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   keycapFaceActive: {
-    backgroundColor: '#DCFCE7',
-    borderTopColor: '#F0FDF4',
-    borderLeftColor: '#BBF7D0',
-    borderRightColor: '#6EE7B7',
-    borderBottomColor: '#34D399',
+    backgroundColor: '#FFFFFF',
+    borderTopColor: '#FFFFFF',
+    borderLeftColor: '#F4F6F9',
+    borderRightColor: '#D8DDE6',
+    borderBottomColor: '#C8CED9',
   },
   keyTopRow: {
     width: '100%',
@@ -268,7 +268,7 @@ const styles = StyleSheet.create({
     paddingRight: 2,
     marginBottom: 1,
   },
-  // Top-right "-" indicator slot
+  // Top-right "-" indicator slot (only this glows green when active)
   ledDash: {
     width: 11,
     height: 3,
@@ -290,7 +290,7 @@ const styles = StyleSheet.create({
     color: '#2C3340',
   },
   keyLabelActive: {
-    color: '#064E3B',
+    color: '#0A0A0A',
   },
   homingBar: {
     width: 12,
@@ -300,6 +300,6 @@ const styles = StyleSheet.create({
     marginTop: 1,
   },
   homingBarActive: {
-    backgroundColor: '#10B981',
+    backgroundColor: '#9AA2B1',
   },
 });
