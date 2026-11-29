@@ -1,20 +1,26 @@
-import { AudioSession } from '@livekit/react-native';
 import { AudioModule } from 'expo-audio';
-import { Room, RoomEvent } from 'livekit-client';
-import { Platform } from 'react-native';
 import { fetchLiveKitToken } from '@/services/ai/client';
+import { isLiveKitNativeAvailable } from '@/setupGlobals';
 
 export interface LiveVoiceSession {
   stop: () => Promise<void>;
 }
 
+export { isLiveKitNativeAvailable };
+
 export async function startLiveKitVoiceStream(callbacks: {
   onTranscript: (text: string, isFinal: boolean) => void;
   onError?: (err: Error) => void;
 }): Promise<LiveVoiceSession> {
-  if (Platform.OS === 'web') {
-    throw new Error('LiveKit native audio streaming is supported on Android and iOS builds.');
+  if (!isLiveKitNativeAvailable()) {
+    throw new Error('LiveKit WebRTC is not available in Expo Go; using standard voice transcription.');
   }
+
+  // Lazily require LiveKit modules only after verifying native WebRTC availability so Expo Go never crashes on import.
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { AudioSession } = require('@livekit/react-native') as typeof import('@livekit/react-native');
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { Room, RoomEvent } = require('livekit-client') as typeof import('livekit-client');
 
   const perm = await AudioModule.requestRecordingPermissionsAsync();
   if (!perm.granted) {

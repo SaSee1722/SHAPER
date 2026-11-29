@@ -24,7 +24,11 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, radius, spacing, typography } from '@/constants/theme';
 import { getProposal } from '@/database/repositories';
 import { transcribeAudioFile } from '@/services/ai/client';
-import { type LiveVoiceSession, startLiveKitVoiceStream } from '@/services/voice/livekitVoice';
+import {
+  type LiveVoiceSession,
+  isLiveKitNativeAvailable,
+  startLiveKitVoiceStream,
+} from '@/services/voice/livekitVoice';
 import type { ChatMessage, Proposal } from '@/types';
 import { ProposalCard } from './ProposalCard';
 
@@ -166,7 +170,7 @@ export function ChatThread({
       return;
     }
 
-    if (livekitConfigured && Platform.OS !== 'web') {
+    if (livekitConfigured && isLiveKitNativeAvailable()) {
       setConnectingVoice(true);
       voiceBaseRef.current = input.trim();
       voiceCommittedRef.current = '';
