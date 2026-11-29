@@ -3,23 +3,21 @@ import * as Haptics from 'expo-haptics';
 import { Tabs } from 'expo-router';
 import React from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
-import { colors, spacing } from '@/constants/theme';
 
 type TabBarProps = Parameters<NonNullable<React.ComponentProps<typeof Tabs>['tabBar']>>[0];
 
 const TAB_META: Record<
   string,
   {
-    fnKey: string;
     label: string;
     icon: keyof typeof Ionicons.glyphMap;
     activeIcon: keyof typeof Ionicons.glyphMap;
   }
 > = {
-  index: { fnKey: 'F1', label: 'TODAY', icon: 'grid-outline', activeIcon: 'grid' },
-  arise: { fnKey: 'F2', label: 'ARISE', icon: 'flash-outline', activeIcon: 'flash' },
-  reports: { fnKey: 'F3', label: 'REPORT', icon: 'stats-chart-outline', activeIcon: 'stats-chart' },
-  assistant: { fnKey: 'F4', label: 'AI', icon: 'chatbubble-outline', activeIcon: 'chatbubble' },
+  index: { label: 'TODAY', icon: 'grid-outline', activeIcon: 'grid' },
+  arise: { label: 'ARISE', icon: 'flash-outline', activeIcon: 'flash' },
+  reports: { label: 'REPORT', icon: 'stats-chart-outline', activeIcon: 'stats-chart' },
+  assistant: { label: 'AI', icon: 'chatbubble-outline', activeIcon: 'chatbubble' },
 };
 
 export default function TabsLayout() {
@@ -53,7 +51,7 @@ function TactileKeycapBar({ state, navigateToTab, insets }: TabBarProps) {
       style={[styles.wrapper, { bottom: Math.max(12, insets.bottom + 4) }]}
     >
       <View style={styles.chassis}>
-        {/* Minimal top corner screws */}
+        {/* Corner chassis screws */}
         <View style={[styles.screw, styles.screwLeft]} />
         <View style={[styles.screw, styles.screwRight]} />
 
@@ -82,58 +80,57 @@ function TactileKeycapBar({ state, navigateToTab, insets }: TabBarProps) {
                   accessibilityRole="tab"
                   accessibilityState={isFocused ? { selected: true } : {}}
                   style={({ pressed }) => [
-                    styles.keycapBase,
-                    isFocused && styles.keycapBaseActive,
-                    pressed && styles.keycapBasePressed,
+                    styles.keycapOuter3D,
+                    isFocused && styles.keycapOuter3DActive,
+                    pressed && styles.keycapOuter3DPressed,
                   ]}
                 >
                   <View
                     style={[
-                      styles.keycapFace,
-                      isFocused && styles.keycapFaceActive,
+                      styles.keycapMidSkirt,
+                      isFocused && styles.keycapMidSkirtActive,
                     ]}
                   >
-                    {/* Top row: F1..F4 legend + status LED bar */}
-                    <View style={styles.keyTopRow}>
+                    <View
+                      style={[
+                        styles.keycapFace,
+                        isFocused && styles.keycapFaceActive,
+                      ]}
+                    >
+                      {/* Top-right LED "-" slot (glows green when active) */}
+                      <View style={styles.keyTopRow}>
+                        <View
+                          style={[
+                            styles.ledDash,
+                            isFocused && styles.ledDashActive,
+                          ]}
+                        />
+                      </View>
+
+                      {/* Center icon + label */}
+                      <Ionicons
+                        name={isFocused ? meta.activeIcon : meta.icon}
+                        size={16}
+                        color={isFocused ? '#064E3B' : '#2C3340'}
+                      />
                       <Text
+                        numberOfLines={1}
                         style={[
-                          styles.fnText,
-                          isFocused && styles.fnTextActive,
+                          styles.keyLabel,
+                          isFocused && styles.keyLabelActive,
                         ]}
                       >
-                        {meta.fnKey}
+                        {meta.label}
                       </Text>
+
+                      {/* Bottom tactile homing bar */}
                       <View
                         style={[
-                          styles.ledBar,
-                          isFocused && styles.ledBarActive,
+                          styles.homingBar,
+                          isFocused && styles.homingBarActive,
                         ]}
                       />
                     </View>
-
-                    {/* Center icon + label */}
-                    <Ionicons
-                      name={isFocused ? meta.activeIcon : meta.icon}
-                      size={15}
-                      color={isFocused ? '#FFFFFF' : colors.text}
-                    />
-                    <Text
-                      numberOfLines={1}
-                      style={[
-                        styles.keyLabel,
-                        isFocused && styles.keyLabelActive,
-                      ]}
-                    >
-                      {meta.label}
-                    </Text>
-
-                    {/* Tactile homing bar */}
-                    <View
-                      style={[
-                        styles.homingBar,
-                        isFocused && styles.homingBarActive,
-                      ]}
-                    />
                   </View>
                 </Pressable>
               </View>
@@ -148,121 +145,161 @@ function TactileKeycapBar({ state, navigateToTab, insets }: TabBarProps) {
 const styles = StyleSheet.create({
   wrapper: {
     position: 'absolute',
-    left: spacing.lg,
-    right: spacing.lg,
+    left: 16,
+    right: 16,
     alignItems: 'center',
   },
   chassis: {
     width: '100%',
     maxWidth: 380,
-    backgroundColor: '#EBECEE',
-    borderRadius: 18,
-    borderWidth: 1,
-    borderColor: '#D4D6DC',
-    paddingHorizontal: 8,
-    paddingTop: 7,
-    paddingBottom: 7,
-    shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.12,
-    shadowRadius: 16,
-    elevation: 9,
+    backgroundColor: '#E3E6EC',
+    borderRadius: 20,
+    borderWidth: 1.5,
+    borderTopColor: '#F7F8FA',
+    borderLeftColor: '#EFF1F5',
+    borderRightColor: '#C8CDD8',
+    borderBottomColor: '#B4BAC8',
+    paddingHorizontal: 10,
+    paddingTop: 9,
+    paddingBottom: 10,
+    shadowColor: '#0F172A',
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.16,
+    shadowRadius: 18,
+    elevation: 10,
   },
   screw: {
     position: 'absolute',
-    top: 4,
-    width: 4,
-    height: 4,
-    borderRadius: 2,
-    backgroundColor: '#B8BCC6',
+    top: 5,
+    width: 5,
+    height: 5,
+    borderRadius: 2.5,
+    backgroundColor: '#A9B0BE',
+    borderWidth: 0.5,
+    borderColor: '#7D8594',
   },
-  screwLeft: { left: 6 },
-  screwRight: { right: 6 },
+  screwLeft: { left: 7 },
+  screwRight: { right: 7 },
   keysRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: 8,
   },
+  // Recessed dark mechanical socket well
   keyWell: {
     flex: 1,
-    backgroundColor: '#D2D5DC',
-    borderRadius: 12,
-    padding: 2,
+    backgroundColor: '#7A8291',
+    borderRadius: 14,
+    padding: 2.5,
+    borderTopWidth: 1.5,
+    borderTopColor: '#5B6270',
+    borderBottomWidth: 1,
+    borderBottomColor: '#F2F4F8',
   },
   keyWellActive: {
-    backgroundColor: '#1F1F1F',
+    backgroundColor: '#1E5E43',
+    borderTopColor: '#13422E',
   },
-  keycapBase: {
-    backgroundColor: '#C2C6CE',
-    borderRadius: 10,
-    paddingBottom: 3.5,
+  // Deepest 3D keycap bottom shadow lip
+  keycapOuter3D: {
+    backgroundColor: '#6E7685',
+    borderRadius: 11.5,
+    paddingBottom: 5.5,
+    shadowColor: '#0F172A',
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.22,
+    shadowRadius: 4,
+    elevation: 4,
   },
-  keycapBaseActive: {
-    backgroundColor: '#000000',
+  keycapOuter3DActive: {
+    backgroundColor: '#15803D',
+    paddingBottom: 2.5,
+    transform: [{ translateY: 2.5 }],
+    shadowColor: '#10B981',
+    shadowOpacity: 0.35,
+    shadowRadius: 6,
+  },
+  keycapOuter3DPressed: {
     paddingBottom: 1.5,
-    transform: [{ translateY: 1 }],
+    transform: [{ translateY: 3.5 }],
   },
-  keycapBasePressed: {
-    paddingBottom: 1,
-    transform: [{ translateY: 1.5 }],
+  // Sculpted 3D side skirt bevel
+  keycapMidSkirt: {
+    backgroundColor: '#CFD4DE',
+    borderRadius: 11,
+    paddingBottom: 2.5,
+    paddingHorizontal: 1.5,
+    paddingTop: 1,
   },
+  keycapMidSkirtActive: {
+    backgroundColor: '#86EFAC',
+    paddingBottom: 1.5,
+  },
+  // Top keycap dish face
   keycapFace: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#F9FAFC',
     borderRadius: 9.5,
-    borderWidth: 1,
-    borderColor: '#F4F5F7',
+    borderTopWidth: 1.5,
+    borderLeftWidth: 1,
+    borderRightWidth: 1,
+    borderBottomWidth: 1,
+    borderTopColor: '#FFFFFF',
+    borderLeftColor: '#FFFFFF',
+    borderRightColor: '#E2E6EE',
+    borderBottomColor: '#D5DAE4',
     paddingHorizontal: 6,
-    paddingTop: 4,
-    paddingBottom: 4,
+    paddingTop: 5,
+    paddingBottom: 5,
     alignItems: 'center',
-    gap: 1.5,
+    gap: 2,
   },
   keycapFaceActive: {
-    backgroundColor: '#0A0A0A',
-    borderColor: '#2E2E2E',
+    backgroundColor: '#DCFCE7',
+    borderTopColor: '#F0FDF4',
+    borderLeftColor: '#BBF7D0',
+    borderRightColor: '#6EE7B7',
+    borderBottomColor: '#34D399',
   },
   keyTopRow: {
     width: '100%',
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
+    justifyContent: 'flex-end',
+    paddingRight: 2,
     marginBottom: 1,
   },
-  fnText: {
-    fontSize: 8,
-    fontWeight: '700',
-    color: '#8E929C',
-    letterSpacing: 0.3,
-  },
-  fnTextActive: {
-    color: '#A0A0A0',
-  },
-  ledBar: {
-    width: 9,
-    height: 2.5,
+  // Top-right "-" indicator slot
+  ledDash: {
+    width: 11,
+    height: 3,
     borderRadius: 1.5,
-    backgroundColor: '#CBD0D8',
+    backgroundColor: '#BAC1CE',
   },
-  ledBarActive: {
-    backgroundColor: '#FFFFFF',
+  ledDashActive: {
+    backgroundColor: '#00C853',
+    shadowColor: '#00E676',
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.95,
+    shadowRadius: 5,
+    elevation: 4,
   },
   keyLabel: {
     fontSize: 9.5,
     fontWeight: '800',
-    letterSpacing: 0.6,
-    color: colors.text,
+    letterSpacing: 0.7,
+    color: '#2C3340',
   },
   keyLabelActive: {
-    color: '#FFFFFF',
+    color: '#064E3B',
   },
   homingBar: {
-    width: 11,
+    width: 12,
     height: 2,
     borderRadius: 1,
-    backgroundColor: '#D5D8E0',
+    backgroundColor: '#CBD1DC',
     marginTop: 1,
   },
   homingBarActive: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#10B981',
   },
 });
