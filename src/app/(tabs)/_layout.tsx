@@ -51,10 +51,6 @@ function TactileKeycapBar({ state, navigateToTab, insets }: TabBarProps) {
       style={[styles.wrapper, { bottom: Math.max(12, insets.bottom + 4) }]}
     >
       <View style={styles.chassis}>
-        {/* Corner chassis screws */}
-        <View style={[styles.screw, styles.screwLeft]} />
-        <View style={[styles.screw, styles.screwRight]} />
-
         <View style={styles.keysRow}>
           {state.routes.map((route, idx) => {
             const meta = TAB_META[route.name];
@@ -168,18 +164,6 @@ const styles = StyleSheet.create({
     shadowRadius: 18,
     elevation: 10,
   },
-  screw: {
-    position: 'absolute',
-    top: 5,
-    width: 5,
-    height: 5,
-    borderRadius: 2.5,
-    backgroundColor: '#A9B0BE',
-    borderWidth: 0.5,
-    borderColor: '#7D8594',
-  },
-  screwLeft: { left: 7 },
-  screwRight: { right: 7 },
   keysRow: {
     flexDirection: 'row',
     alignItems: 'center',
