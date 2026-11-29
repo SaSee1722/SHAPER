@@ -15,6 +15,7 @@ const TAB_META: Record<
   }
 > = {
   index: { label: 'Today', icon: 'today-outline', activeIcon: 'today' },
+  arise: { label: 'Arise', icon: 'flash-outline', activeIcon: 'flash' },
   reports: { label: 'Reports', icon: 'bar-chart-outline', activeIcon: 'bar-chart' },
   assistant: { label: 'Assistant', icon: 'chatbubble-outline', activeIcon: 'chatbubble' },
 };
@@ -29,6 +30,7 @@ export default function TabsLayout() {
       tabBar={(props) => <FloatingTabBar {...props} />}
     >
       <Tabs.Screen name="index" options={{ title: 'Today' }} />
+      <Tabs.Screen name="arise" options={{ title: 'Arise' }} />
       <Tabs.Screen name="reports" options={{ title: 'Reports' }} />
       <Tabs.Screen name="assistant" options={{ title: 'Assistant' }} />
     </Tabs>
@@ -91,8 +93,8 @@ function FloatingTabBar({ state, navigateToTab, insets }: TabBarProps) {
 const styles = StyleSheet.create({
   wrapper: {
     position: 'absolute',
-    left: spacing.xl,
-    right: spacing.xl,
+    left: spacing.md,
+    right: spacing.md,
     alignItems: 'center',
   },
   pillBar: {
@@ -102,8 +104,8 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
     borderWidth: 1,
     borderColor: colors.border,
-    padding: 6,
-    gap: 6,
+    padding: 5,
+    gap: 4,
     shadowColor: '#000000',
     shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 0.08,
@@ -114,8 +116,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 6,
-    paddingHorizontal: 16,
+    gap: 5,
+    paddingHorizontal: 13,
     paddingVertical: 10,
     borderRadius: radius.pill,
   },
