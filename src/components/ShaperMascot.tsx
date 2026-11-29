@@ -1,7 +1,7 @@
 import * as Haptics from 'expo-haptics';
 import React, { useEffect, useState } from 'react';
 import { Animated, Easing, Platform, Pressable, StyleSheet } from 'react-native';
-import Svg, { Circle, Defs, G, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
+import Svg, { Circle, G, Line, Path, Rect } from 'react-native-svg';
 
 export type MascotMood = 'calm' | 'happy' | 'focus' | 'thinking' | 'sleep';
 
@@ -12,8 +12,11 @@ interface ShaperMascotProps {
 }
 
 /**
- * Full-body cute animated SHAPER robot ("Pip") with head, SHAPER-icon chest core,
- * waving arms/hands, and legs/feet in the app's monochrome 3D tactile style.
+ * Full-body hand-drawn monochrome ink robot companion ("Pip") modeled directly after
+ * the custom sketch: wide boxy head, huge glossy black eyes with double white catchlights,
+ * trapezoid-base ball antenna, side ears, black neck collar, tapered boxy chest with
+ * pulse-wave signature, curved black arms with 2-prong pincer claws, slender V-legs,
+ * and shaded dome feet.
  */
 export function ShaperMascot({
   size = 64,
@@ -28,19 +31,19 @@ export function ShaperMascot({
   const activeMood: MascotMood = tappedHappy ? 'happy' : mood;
   const isWaving = activeMood === 'happy';
 
-  // Smooth continuous hover & breathing animation
+  // Gentle breathing bob & subtle character tilt
   useEffect(() => {
     const loop = Animated.loop(
       Animated.sequence([
         Animated.timing(floatAnim, {
           toValue: 1,
-          duration: 1600,
+          duration: 1700,
           easing: Easing.inOut(Easing.sin),
           useNativeDriver: true,
         }),
         Animated.timing(floatAnim, {
           toValue: 0,
-          duration: 1600,
+          duration: 1700,
           easing: Easing.inOut(Easing.sin),
           useNativeDriver: true,
         }),
@@ -57,7 +60,7 @@ export function ShaperMascot({
     const interval = setInterval(() => {
       setBlinkState(true);
       blinkTimeout = setTimeout(() => setBlinkState(false), 150);
-    }, 3400);
+    }, 3500);
     return () => {
       clearInterval(interval);
       if (blinkTimeout) clearTimeout(blinkTimeout);
@@ -79,339 +82,447 @@ export function ShaperMascot({
 
   const translateY = floatAnim.interpolate({
     inputRange: [0, 1],
-    outputRange: [0, -5],
+    outputRange: [0, -4],
   });
 
-  const shadowScale = floatAnim.interpolate({
+  const tiltRotate = floatAnim.interpolate({
     inputRange: [0, 1],
-    outputRange: [1, 0.8],
+    outputRange: ['-3deg', '1deg'],
   });
 
-  const shadowOpacity = floatAnim.interpolate({
-    inputRange: [0, 1],
-    outputRange: [0.2, 0.09],
-  });
-
-  const svgHeight = Math.round(size * 1.14);
+  const svgHeight = Math.round(size * 1.18);
 
   return (
     <Pressable
       onPress={handlePress}
       disabled={!interactive}
-      style={[styles.wrap, { width: size, height: svgHeight + 8 }]}
+      style={[styles.wrap, { width: size, height: svgHeight + 4 }]}
       accessibilityLabel="SHAPER robot companion"
     >
       <Animated.View
         style={{
           width: size,
           height: svgHeight,
-          transform: [{ translateY }, { scale: tapScale }],
+          transform: [{ translateY }, { rotate: tiltRotate }, { scale: tapScale }],
         }}
       >
-        <Svg width={size} height={svgHeight} viewBox="0 0 120 138">
-          <Defs>
-            <LinearGradient id="robotShell" x1="0" y1="0" x2="0" y2="1">
-              <Stop offset="0%" stopColor="#FFFFFF" />
-              <Stop offset="100%" stopColor="#E4E8F0" />
-            </LinearGradient>
-            <LinearGradient id="robotVisor" x1="0" y1="0" x2="1" y2="1">
-              <Stop offset="0%" stopColor="#1A1D24" />
-              <Stop offset="100%" stopColor="#090A0D" />
-            </LinearGradient>
-          </Defs>
-
+        <Svg width={size} height={svgHeight} viewBox="0 0 120 142">
           {/* ============================================================= */}
-          {/* LEGS & FEET                                                   */}
+          {/* SKETCHED INK GROUND BASE & SHADOW                             */}
           {/* ============================================================= */}
-          {/* Left Leg & 3D Boot */}
-          <Rect x="41" y="103" width="12" height="17" rx="6" fill="#7A8291" />
-          <Rect x="42" y="103" width="10" height="14" rx="5" fill="#E4E8F0" />
-          <Rect x="37" y="116" width="18" height="11" rx="5.5" fill="#0A0A0A" />
-          <Rect x="40" y="118" width="7" height="2.5" rx="1.25" fill="#FFFFFF" />
-
-          {/* Right Leg & 3D Boot */}
-          <Rect x="67" y="103" width="12" height="17" rx="6" fill="#7A8291" />
-          <Rect x="68" y="103" width="10" height="14" rx="5" fill="#E4E8F0" />
-          <Rect x="65" y="116" width="18" height="11" rx="5.5" fill="#0A0A0A" />
-          <Rect x="68" y="118" width="7" height="2.5" rx="1.25" fill="#FFFFFF" />
-
-          {/* ============================================================= */}
-          {/* ARMS & HANDS                                                  */}
-          {/* ============================================================= */}
-          {/* Left Arm & Cute Mitten Hand */}
-          <G transform="rotate(8 26 74)">
-            <Rect x="13" y="68" width="14" height="26" rx="7" fill="#7A8291" />
-            <Rect
-              x="14"
-              y="67"
-              width="13"
-              height="24"
-              rx="6.5"
-              fill="url(#robotShell)"
-              stroke="#FFFFFF"
-              strokeWidth="1"
-            />
-            {/* Dark wrist cuff & hand */}
-            <Circle cx="20.5" cy="91" r="6" fill="#0A0A0A" />
-            <Circle cx="19" cy="90" r="1.6" fill="#FFFFFF" />
-          </G>
-
-          {/* Right Arm & Hand (waves up when happy/tapped!) */}
-          {isWaving ? (
-            <G transform="rotate(-128 94 73)">
-              <Rect x="93" y="68" width="14" height="26" rx="7" fill="#7A8291" />
-              <Rect
-                x="93"
-                y="67"
-                width="13"
-                height="24"
-                rx="6.5"
-                fill="url(#robotShell)"
-                stroke="#FFFFFF"
-                strokeWidth="1"
-              />
-              <Circle cx="99.5" cy="91" r="6" fill="#0A0A0A" />
-              <Circle cx="98" cy="90" r="1.6" fill="#FFFFFF" />
-            </G>
-          ) : (
-            <G transform="rotate(-8 94 74)">
-              <Rect x="93" y="68" width="14" height="26" rx="7" fill="#7A8291" />
-              <Rect
-                x="93"
-                y="67"
-                width="13"
-                height="24"
-                rx="6.5"
-                fill="url(#robotShell)"
-                stroke="#FFFFFF"
-                strokeWidth="1"
-              />
-              <Circle cx="99.5" cy="91" r="6" fill="#0A0A0A" />
-              <Circle cx="98" cy="90" r="1.6" fill="#FFFFFF" />
-            </G>
-          )}
-
-          {/* ============================================================= */}
-          {/* TORSO / BODY WITH SHAPER APP ICON CORE                        */}
-          {/* ============================================================= */}
-          {/* Neck joint */}
-          <Rect x="51" y="59" width="18" height="9" rx="4" fill="#5B6270" />
-
-          {/* 3D Torso Lower Shadow Lip */}
-          <Rect x="27" y="66" width="66" height="44" rx="18" fill="#7A8291" />
-          {/* 3D Torso Mid Skirt */}
-          <Rect x="27" y="64" width="66" height="43" rx="18" fill="#CFD4DE" />
-          {/* Main Porcelain Torso Shell */}
-          <Rect
-            x="29"
-            y="64"
-            width="62"
-            height="40"
-            rx="16"
-            fill="url(#robotShell)"
-            stroke="#FFFFFF"
-            strokeWidth="1.4"
-          />
-
-          {/* SHAPER App Icon Badge on Chest */}
-          <Rect
-            x="43"
-            y="68"
-            width="34"
-            height="32"
-            rx="10"
-            fill="#0A0A0A"
-            stroke="#262626"
-            strokeWidth="1"
-          />
-          {/* App Icon Progress Orbit Ring on Chest */}
-          <Circle cx="60" cy="84" r="11.5" fill="none" stroke="#2B2B2B" strokeWidth="1.4" />
           <Path
-            d="M 60 72.5 A 11.5 11.5 0 1 1 49.5 88.5"
-            fill="none"
-            stroke="#FFFFFF"
+            d="M 16 136 L 104 136"
+            stroke="#111111"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+          />
+          <Path
+            d="M 24 138.5 L 96 138.5"
+            stroke="#111111"
             strokeWidth="1.5"
             strokeLinecap="round"
+            opacity="0.75"
           />
-          <Circle cx="60" cy="72.5" r="1.6" fill="#00E676" />
-          {/* App Icon Geometric "S" Monogram on Chest */}
+          {/* Dark ink shadow pool between feet */}
           <Path
-            d="M 63.5 79 H 57.5 C 55.3 79 53.8 80.4 53.8 82 C 53.8 83.6 55.3 84.5 57.5 84.5 H 62.5 C 64.7 84.5 66.2 85.6 66.2 87.3 C 66.2 89 64.7 90 62.5 90 H 56.5"
-            fill="none"
-            stroke="#FFFFFF"
-            strokeWidth="2.6"
-            strokeLinecap="round"
+            d="M 52 135 Q 60 132 68 135 Z"
+            fill="#111111"
+          />
+
+          {/* ============================================================= */}
+          {/* SLENDER TAPERED V-LEGS & SEMI-CIRCLE DOME FEET                */}
+          {/* ============================================================= */}
+          {/* Left V-Tapered Leg */}
+          <Path
+            d="M 44 107 L 47 125 L 49.5 107 Z"
+            fill="#FFFFFF"
+            stroke="#111111"
+            strokeWidth="2.3"
+            strokeLinejoin="round"
+          />
+          {/* Right V-Tapered Leg */}
+          <Path
+            d="M 70.5 107 L 73 125 L 76 107 Z"
+            fill="#FFFFFF"
+            stroke="#111111"
+            strokeWidth="2.3"
             strokeLinejoin="round"
           />
 
-          {/* ============================================================= */}
-          {/* CUTE 3D ROBOT HEAD                                            */}
-          {/* ============================================================= */}
-          {/* Top Antenna Stem & Compass Orb */}
-          <Rect x="58" y="6" width="4" height="9" rx="2" fill="#7A8291" />
-          <Circle cx="60" cy="5.5" r="4.5" fill="#0A0A0A" />
-          <Circle cx="58.8" cy="4.2" r="1.3" fill="#FFFFFF" />
-
-          {/* Side Ear Pods */}
-          <Rect x="15" y="29" width="7" height="18" rx="3.5" fill="#0A0A0A" />
-          <Rect x="98" y="29" width="7" height="18" rx="3.5" fill="#0A0A0A" />
-
-          {/* 3D Keycap Head Lower Shadow Lip */}
-          <Rect x="20" y="15" width="80" height="49" rx="21" fill="#7A8291" />
-          {/* 3D Keycap Head Mid Skirt */}
-          <Rect x="20" y="13" width="80" height="48" rx="21" fill="#CFD4DE" />
-          {/* Main Porcelain Head Shell */}
-          <Rect
-            x="22"
-            y="13"
-            width="76"
-            height="45"
-            rx="19"
-            fill="url(#robotShell)"
-            stroke="#FFFFFF"
-            strokeWidth="1.5"
+          {/* Left Semi-Circular Dome Foot */}
+          <Path
+            d="M 33 135 C 33 121.5 58 121.5 58 135 Z"
+            fill="#FFFFFF"
+            stroke="#111111"
+            strokeWidth="2.5"
+            strokeLinejoin="round"
+          />
+          {/* Left Foot Bottom Sketch Hatching Ticks */}
+          <Path
+            d="M 36 135 L 37.5 130.5 M 39 135 L 40.5 129.5 M 42 135 L 43.2 130 M 45 135 L 46 129.5 M 48 135 L 49 130 M 51 135 L 52 130.5 M 54 135 L 55 131"
+            stroke="#111111"
+            strokeWidth="1.3"
+            strokeLinecap="round"
           />
 
-          {/* Signature Top-Right Glowing Green "-" LED (matches 3D Nav Bar) */}
-          <Rect
-            x="76"
-            y="18.5"
-            width="11"
-            height="3"
-            rx="1.5"
-            fill={activeMood === 'sleep' ? '#9AA2B1' : '#00C853'}
+          {/* Right Semi-Circular Dome Foot */}
+          <Path
+            d="M 62 135 C 62 121.5 87 121.5 87 135 Z"
+            fill="#FFFFFF"
+            stroke="#111111"
+            strokeWidth="2.5"
+            strokeLinejoin="round"
+          />
+          {/* Right Foot Bottom Sketch Hatching Ticks */}
+          <Path
+            d="M 65 135 L 66.5 130.5 M 68 135 L 69.5 129.5 M 71 135 L 72.2 130 M 74 135 L 75 129.5 M 77 135 L 78 130 M 80 135 L 81 130.5 M 83 135 L 84 131"
+            stroke="#111111"
+            strokeWidth="1.3"
+            strokeLinecap="round"
           />
 
-          {/* Obsidian Glass Face Visor */}
+          {/* ============================================================= */}
+          {/* CURVED ARMS, WRIST CUFFS & 2-PRONG PINCER CLAW HANDS          */}
+          {/* ============================================================= */}
+          {/* Left Curved Arm + Wrist Cuff + 2-Prong Pincer Claw */}
+          <G>
+            {/* Curved outer & inner arm tubes */}
+            <Path
+              d="M 36 82 C 29 88 24 96 21 105 L 24.5 106.5 C 27.5 98 32 90 36.5 86 Z"
+              fill="#111111"
+              stroke="#111111"
+              strokeWidth="1.4"
+              strokeLinejoin="round"
+            />
+            {/* Wrist Cuff Block */}
+            <Path
+              d="M 18.5 104.5 L 26 107 L 24.5 110.5 L 17 108 Z"
+              fill="#111111"
+            />
+            {/* 2-Prong Angular Pincer Claw */}
+            <Path
+              d="M 18.5 108.5 L 13.5 112 L 16 117.5"
+              fill="none"
+              stroke="#111111"
+              strokeWidth="2.3"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            <Path
+              d="M 23.5 110 L 26.5 114.5 L 22 118.5"
+              fill="none"
+              stroke="#111111"
+              strokeWidth="2.3"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </G>
+
+          {/* Right Curved Arm + Wrist Cuff + 2-Prong Pincer Claw (Waves when happy/tapped) */}
+          <G transform={isWaving ? 'rotate(-75 84 82)' : undefined}>
+            {/* Curved arm with sketch highlight slit near shoulder */}
+            <Path
+              d="M 84 79.5 C 92 81.5 98 88 103 97.5 L 99.5 99.5 C 95 91 89.5 85 83.5 83.5 Z"
+              fill="#FFFFFF"
+              stroke="#111111"
+              strokeWidth="2.1"
+              strokeLinejoin="round"
+            />
+            <Path
+              d="M 91 85 C 96 89 100 94 102.5 98.5 L 99.5 99.5 C 97 95 93.5 90 89.5 87 Z"
+              fill="#111111"
+            />
+            {/* Wrist Cuff Block */}
+            <Path
+              d="M 98 99.5 L 105.5 96 L 107.2 99.5 L 99.7 103 Z"
+              fill="#111111"
+            />
+            {/* 2-Prong Angular Pincer Claw */}
+            <Path
+              d="M 105.5 98 L 111 100.5 L 109.5 106.5"
+              fill="none"
+              stroke="#111111"
+              strokeWidth="2.3"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            <Path
+              d="M 101 102 L 101.5 107.5 L 106.5 109"
+              fill="none"
+              stroke="#111111"
+              strokeWidth="2.3"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </G>
+
+          {/* ============================================================= */}
+          {/* SOLID BLACK NECK COLLAR & BOXY TORSO WITH PULSE WAVE          */}
+          {/* ============================================================= */}
+          {/* Solid Black Neck Collar */}
           <Rect
-            x="29"
-            y="24"
-            width="62"
-            height="28"
-            rx="12"
-            fill="url(#robotVisor)"
-            stroke="#2B303C"
+            x="48"
+            y="68.5"
+            width="24"
+            height="7.5"
+            rx="1"
+            fill="#111111"
+          />
+
+          {/* Boxy Slightly-Tapered Torso */}
+          <Path
+            d="M 35 76 L 85 76 L 82.5 105.5 Q 82.2 107.5 80 107.5 L 40 107.5 Q 37.8 107.5 37.5 105.5 Z"
+            fill="#FFFFFF"
+            stroke="#111111"
+            strokeWidth="2.6"
+            strokeLinejoin="round"
+          />
+
+          {/* Fine Pen Hatching Shading Inside Torso (Right & Left Edges) */}
+          <Path
+            d="M 76 76.5 L 70 84 M 79.5 76.5 L 72.5 86 M 83 77 L 75 88 M 84 81 L 76.5 91.5 M 83.5 87 L 77 96 M 83 93 L 77.5 101 M 82.5 98.5 L 77 106.5"
+            stroke="#111111"
+            strokeWidth="1.05"
+            strokeLinecap="round"
+            opacity="0.65"
+          />
+          <Path
+            d="M 38.5 76.5 L 36 82 M 42 76.5 L 36.5 87 M 45 76.5 L 37.5 92 M 41 103 L 38.5 107 M 45 104 L 42.5 107.2 M 49 104.5 L 46.5 107.2"
+            stroke="#111111"
+            strokeWidth="1.05"
+            strokeLinecap="round"
+            opacity="0.55"
+          />
+
+          {/* Freehand Ink Heartbeat / Pulse Waveform Scribble Across Chest */}
+          <Path
+            d="M 41 91.5 L 44.5 82.5 L 45.8 98.5 L 49.8 87.5 L 51.2 100.5 L 54.8 91 L 56.5 99.5 L 60.5 92.5 L 61.5 97.5 C 66 94 72 92 78.5 94.5"
+            fill="none"
+            stroke="#111111"
+            strokeWidth="1.65"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <Path
+            d="M 55 101.5 L 65 98"
+            stroke="#111111"
+            strokeWidth="1.4"
+            strokeLinecap="round"
+          />
+
+          {/* ============================================================= */}
+          {/* TOP ANTENNA, SIDE EARS & WIDE BOXY HEAD                       */}
+          {/* ============================================================= */}
+          {/* Top Antenna Trapezoid Base Cap */}
+          <Path
+            d="M 49.5 25 L 53.5 20.5 L 66.5 20.5 L 70.5 25 Z"
+            fill="#FFFFFF"
+            stroke="#111111"
+            strokeWidth="2.4"
+            strokeLinejoin="round"
+          />
+          <Line
+            x1="52"
+            y1="23"
+            x2="68"
+            y2="23"
+            stroke="#111111"
             strokeWidth="1.2"
           />
 
-          {/* Visor Glass Reflection Highlight */}
-          <Path
-            d="M 35 28.5 Q 48 26.8 61 28.5"
-            stroke="#3A404D"
-            strokeWidth="1.4"
-            strokeLinecap="round"
-            fill="none"
+          {/* Antenna Slender Stalk */}
+          <Rect
+            x="58.5"
+            y="10.5"
+            width="3"
+            height="10"
+            fill="#FFFFFF"
+            stroke="#111111"
+            strokeWidth="2"
           />
 
-          {/* Cute Expressive Robot Eyes & Smile */}
-          {renderRobotFace(activeMood, blinkState)}
+          {/* Antenna Ball Top with Sketch Shading Arc */}
+          <Circle
+            cx="60"
+            cy="6.5"
+            r="4.6"
+            fill="#FFFFFF"
+            stroke="#111111"
+            strokeWidth="2.3"
+          />
+          <Path
+            d="M 61.5 3 Q 63.8 6.5 60.5 10.2"
+            fill="none"
+            stroke="#111111"
+            strokeWidth="1.2"
+            strokeLinecap="round"
+          />
+
+          {/* Left Ear Cup with Hatching */}
+          <Path
+            d="M 20 38.5 L 13.5 41 C 11.5 42 11 44 11 49 C 11 54 11.5 56 13.5 57 L 20 59.5 Z"
+            fill="#FFFFFF"
+            stroke="#111111"
+            strokeWidth="2.4"
+            strokeLinejoin="round"
+          />
+          <Path
+            d="M 14 48 L 13 55 M 16.2 46.5 L 15 56.5 M 18.2 45 L 17.2 58"
+            stroke="#111111"
+            strokeWidth="1"
+            strokeLinecap="round"
+            opacity="0.6"
+          />
+
+          {/* Right Ear Cup with Hatching */}
+          <Path
+            d="M 100 38.5 L 106.5 41 C 108.5 42 109 44 109 49 C 109 54 108.5 56 106.5 57 L 100 59.5 Z"
+            fill="#FFFFFF"
+            stroke="#111111"
+            strokeWidth="2.4"
+            strokeLinejoin="round"
+          />
+          <Path
+            d="M 102 42 L 103 57 M 104.2 43 L 105.2 56 M 106.5 45 L 107 54"
+            stroke="#111111"
+            strokeWidth="1"
+            strokeLinecap="round"
+            opacity="0.6"
+          />
+
+          {/* Main Wide Boxy Rectangular Head */}
+          <Rect
+            x="20"
+            y="25"
+            width="80"
+            height="44"
+            rx="2.5"
+            fill="#FFFFFF"
+            stroke="#111111"
+            strokeWidth="2.7"
+          />
+
+          {/* Fine Pen Hatching Along Head Edges (Matching Sketch) */}
+          {/* Top-left head shading */}
+          <Path
+            d="M 23.5 25.5 L 20.5 31 M 26.5 25.5 L 21 35.5 M 29.5 25.5 L 22 39"
+            stroke="#111111"
+            strokeWidth="1"
+            strokeLinecap="round"
+            opacity="0.55"
+          />
+          {/* Bottom-left head shading */}
+          <Path
+            d="M 22.5 57 L 21 67.5 M 25.5 58.5 L 23.5 68.5 M 28.5 60 L 26.5 68.5 M 31.5 61.5 L 29.5 68.5 M 34.5 63 L 33 68.5 M 37.5 64.5 L 36 68.5"
+            stroke="#111111"
+            strokeWidth="1"
+            strokeLinecap="round"
+            opacity="0.6"
+          />
+          {/* Right head edge shading */}
+          <Path
+            d="M 94 29 L 97 38 M 95 45 L 98.5 56 M 93 54 L 97.5 67 M 90 58 L 94 68.5 M 87 62 L 90.5 68.5"
+            stroke="#111111"
+            strokeWidth="1.05"
+            strokeLinecap="round"
+            opacity="0.65"
+          />
+
+          {/* ============================================================= */}
+          {/* HUGE ROUND INK-BLACK EYES DIRECTLY ON HEAD FACE               */}
+          {/* ============================================================= */}
+          {renderSketchEyes(activeMood, blinkState)}
         </Svg>
       </Animated.View>
-
-      {/* Breathing Ground Shadow */}
-      <Animated.View
-        style={[
-          styles.shadow,
-          {
-            width: size * 0.56,
-            opacity: shadowOpacity,
-            transform: [{ scaleX: shadowScale }],
-          },
-        ]}
-      />
     </Pressable>
   );
 }
 
-function renderRobotFace(mood: MascotMood, blinking: boolean) {
+function renderSketchEyes(mood: MascotMood, blinking: boolean) {
   if (mood === 'sleep' || blinking) {
     return (
       <>
+        {/* Closed sketched ink eyelids */}
         <Path
-          d="M 39 38 Q 44 42 49 38"
-          stroke="#FFFFFF"
-          strokeWidth="3"
-          strokeLinecap="round"
+          d="M 29 48 Q 42.5 56 56 48"
           fill="none"
-        />
-        <Path
-          d="M 71 38 Q 76 42 81 38"
-          stroke="#FFFFFF"
-          strokeWidth="3"
-          strokeLinecap="round"
-          fill="none"
-        />
-      </>
-    );
-  }
-
-  if (mood === 'happy') {
-    return (
-      <>
-        {/* Happy upward arc eyes */}
-        <Path
-          d="M 39 39 Q 44 32 49 39"
-          stroke="#FFFFFF"
+          stroke="#111111"
           strokeWidth="3.2"
           strokeLinecap="round"
-          fill="none"
         />
         <Path
-          d="M 71 39 Q 76 32 81 39"
-          stroke="#FFFFFF"
+          d="M 64 48 Q 77.5 56 91 48"
+          fill="none"
+          stroke="#111111"
           strokeWidth="3.2"
           strokeLinecap="round"
-          fill="none"
         />
-        {/* Cute glowing emerald cheek dots & smile */}
-        <Circle cx="36" cy="43" r="2" fill="#00E676" opacity="0.7" />
-        <Circle cx="84" cy="43" r="2" fill="#00E676" opacity="0.7" />
+        {/* Tiny sketch lash ticks */}
         <Path
-          d="M 55 44 Q 60 48.5 65 44"
-          stroke="#00E676"
-          strokeWidth="2.4"
+          d="M 35 52 L 33.5 55.5 M 42.5 53.5 L 42.5 57 M 50 52 L 51.5 55.5"
+          stroke="#111111"
+          strokeWidth="1.6"
           strokeLinecap="round"
-          fill="none"
+        />
+        <Path
+          d="M 70 52 L 68.5 55.5 M 77.5 53.5 L 77.5 57 M 85 52 L 86.5 55.5"
+          stroke="#111111"
+          strokeWidth="1.6"
+          strokeLinecap="round"
         />
       </>
     );
   }
 
-  if (mood === 'focus') {
-    return (
-      <>
-        <Rect x="38" y="34" width="12" height="6.5" rx="3.25" fill="#FFFFFF" />
-        <Rect x="70" y="34" width="12" height="6.5" rx="3.25" fill="#FFFFFF" />
-        <Rect x="56" y="45" width="8" height="2.2" rx="1.1" fill="#00E676" />
-      </>
-    );
-  }
+  // Offset inner white pupil position slightly based on mood while keeping the exact big black sketch eyes
+  const pupilOffsetX = mood === 'thinking' ? 1.8 : 0;
+  const pupilOffsetY = mood === 'thinking' ? -1.5 : mood === 'happy' ? -0.8 : 0;
+  const pupilRadius = mood === 'happy' ? 5.3 : mood === 'focus' ? 3.8 : 4.7;
 
-  if (mood === 'thinking') {
-    return (
-      <>
-        <Circle cx="44" cy="37" r="4.5" fill="#FFFFFF" />
-        <Circle cx="76" cy="35.5" r="5.5" fill="#FFFFFF" />
-        <Circle cx="60" cy="45.5" r="2" fill="#FFFFFF" />
-      </>
-    );
-  }
-
-  // Default 'calm' cute expression with big glossy eyes & catchlights
   return (
     <>
-      <Circle cx="44" cy="37" r="5.6" fill="#FFFFFF" />
-      <Circle cx="76" cy="37" r="5.6" fill="#FFFFFF" />
-      {/* Specular pupil catchlights */}
-      <Circle cx="45.8" cy="35.2" r="1.8" fill="#0A0A0A" />
-      <Circle cx="77.8" cy="35.2" r="1.8" fill="#0A0A0A" />
-      {/* Cute little smile */}
-      <Path
-        d="M 56 44.5 Q 60 47.5 64 44.5"
-        stroke="#FFFFFF"
-        strokeWidth="2.2"
-        strokeLinecap="round"
-        fill="none"
+      {/* Left Giant Solid Black Eye Circle */}
+      <Circle
+        cx="42.5"
+        cy="47.5"
+        r="14.2"
+        fill="#111111"
+      />
+      {/* Left Eye Main Off-Center White Circle Highlight */}
+      <Circle
+        cx={41.2 + pupilOffsetX}
+        cy={46.2 + pupilOffsetY}
+        r={pupilRadius}
+        fill="#FFFFFF"
+      />
+      {/* Left Eye Small Secondary White Speck at Bottom-Left */}
+      <Circle
+        cx="38.2"
+        cy="55.8"
+        r="1.45"
+        fill="#FFFFFF"
+      />
+
+      {/* Right Giant Solid Black Eye Circle */}
+      <Circle
+        cx="77.5"
+        cy="47.5"
+        r="14.2"
+        fill="#111111"
+      />
+      {/* Right Eye Main Off-Center White Circle Highlight */}
+      <Circle
+        cx={76.2 + pupilOffsetX}
+        cy={46.2 + pupilOffsetY}
+        r={pupilRadius}
+        fill="#FFFFFF"
+      />
+      {/* Right Eye Small Secondary White Speck at Bottom-Left */}
+      <Circle
+        cx="73.2"
+        cy="55.8"
+        r="1.45"
+        fill="#FFFFFF"
       />
     </>
   );
@@ -421,11 +532,5 @@ const styles = StyleSheet.create({
   wrap: {
     alignItems: 'center',
     justifyContent: 'flex-start',
-  },
-  shadow: {
-    height: 5,
-    borderRadius: 999,
-    backgroundColor: '#0A0A0A',
-    marginTop: 2,
   },
 });
