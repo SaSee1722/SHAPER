@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 142" width="512" height="606">
+  <!-- Ground Contact Shadow -->
+  <ellipse cx="60" cy="136.5" rx="34" ry="3.8" fill="#0F172A" opacity="0.16" />
+
+  <!-- LEFT LEG & DOME FOOT -->
+  <g id="left-leg">
+    <path d="M 43.5 106 L 46.5 124 L 50 106 Z" fill="#E2E8F0" stroke="#111827" stroke-width="2.5" stroke-linejoin="round" />
+    <path d="M 32 134 C 32 120 58 120 58 134 Z" fill="#FFFFFF" stroke="#111827" stroke-width="2.6" stroke-linejoin="round" />
+    <path d="M 34 132.8 C 36 128 54 128 56 132.8 Z" fill="#E2E8F0" />
+    <path d="M 37 134 L 38 130.5 M 41 134 L 41.8 129.8 M 45 134 L 45.5 129.5 M 49 134 L 49.5 129.8 M 53 134 L 53.3 130.5" stroke="#111827" stroke-width="1.5" stroke-linecap="round" />
+  </g>
+
+  <!-- RIGHT LEG & DOME FOOT -->
+  <g id="right-leg">
+    <path d="M 70 106 L 73.5 124 L 76.5 106 Z" fill="#E2E8F0" stroke="#111827" stroke-width="2.5" stroke-linejoin="round" />
+    <path d="M 62 134 C 62 120 88 120 88 134 Z" fill="#FFFFFF" stroke="#111827" stroke-width="2.6" stroke-linejoin="round" />
+    <path d="M 64 132.8 C 66 128 84 128 86 132.8 Z" fill="#E2E8F0" />
+    <path d="M 67 134 L 68 130.5 M 71 134 L 71.8 129.8 M 75 134 L 75.5 129.5 M 79 134 L 79.5 129.8 M 83 134 L 83.3 130.5" stroke="#111827" stroke-width="1.5" stroke-linecap="round" />
+  </g>
+
+  <!-- LEFT ARM & 2-PRONG PINCER CLAW -->
+  <g id="left-arm">
+    <circle cx="36" cy="82" r="3.5" fill="#111827" />
+    <path d="M 36 80 C 28 86 23 94 20 104 L 24.2 105.5 C 27 96.5 31.5 89 37 84.5 Z" fill="#111827" stroke="#111827" stroke-width="1.4" stroke-linejoin="round" />
+    <path d="M 17.5 103.5 L 26 106.5 L 24.4 110.5 L 16 107.5 Z" fill="#111827" />
+    <path d="M 17.5 108 L 12.5 111.5 L 15 117.5" fill="none" stroke="#111827" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M 23.5 109.8 L 26.8 114.5 L 22 118.8" fill="none" stroke="#111827" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+
+  <!-- RIGHT ARM & 2-PRONG PINCER CLAW -->
+  <g id="right-arm">
+    <circle cx="84" cy="82" r="3.5" fill="#111827" />
+    <path d="M 84 80 C 92 86 97 94 100 104 L 95.8 105.5 C 93 96.5 88.5 89 83 84.5 Z" fill="#111827" stroke="#111827" stroke-width="1.4" stroke-linejoin="round" />
+    <path d="M 102.5 103.5 L 94 106.5 L 95.6 110.5 L 104 107.5 Z" fill="#111827" />
+    <path d="M 102.5 108 L 107.5 111.5 L 105 117.5" fill="none" stroke="#111827" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M 96.5 109.8 L 93.2 114.5 L 98 118.8" fill="none" stroke="#111827" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+
+  <!-- NECK & BOXY TAPERED TORSO -->
+  <g id="torso">
+    <rect x="48" y="67.5" width="24" height="8" rx="2" fill="#111827" />
+    <path d="M 35 75 L 85 75 L 82 103.5 Q 81.5 107 78 107 L 42 107 Q 38.5 107 38 103.5 Z" fill="#FFFFFF" stroke="#111827" stroke-width="2.7" stroke-linejoin="round" />
+    <path d="M 76 76.5 L 83.2 76.5 L 80.5 103 Q 80 105.5 77.5 105.5 L 39.5 105.5 Q 39 103 39.5 102 L 74.5 102 Q 76.5 102 77 99.5 Z" fill="#E2E8F0" />
+    <path d="M 43 92.5 L 48 92.5 L 50.5 85.5 L 54 97.5 L 57.5 88.5 L 60 95 L 62.5 91 L 65 92.5 L 77 92.5" fill="none" stroke="#111827" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+    <circle cx="75.5" cy="82" r="1.8" fill="#00C853" />
+  </g>
+
+  <!-- HEAD, EARS, ANTENNA & BIG GLOSSY BLACK EYES -->
+  <g id="head">
+    <path d="M 49 24.5 L 53 19.5 L 67 19.5 L 71 24.5 Z" fill="#E2E8F0" stroke="#111827" stroke-width="2.4" stroke-linejoin="round" />
+    <rect x="58.4" y="10" width="3.2" height="9.5" fill="#E2E8F0" stroke="#111827" stroke-width="2.1" />
+    <circle cx="60" cy="6.2" r="4.6" fill="#FFFFFF" stroke="#111827" stroke-width="2.4" />
+    <path d="M 61.5 2.8 A 3.8 3.8 0 0 1 60.5 9.8" fill="none" stroke="#94A3B8" stroke-width="1.5" stroke-linecap="round" />
+
+    <!-- Ears -->
+    <path d="M 20 37 L 13.5 39.5 C 11.2 40.5 10.8 42.5 10.8 47.5 C 10.8 52.5 11.2 54.5 13.5 55.5 L 20 58 Z" fill="#E2E8F0" stroke="#111827" stroke-width="2.5" stroke-linejoin="round" />
+    <path d="M 100 37 L 106.5 39.5 C 108.8 40.5 109.2 42.5 109.2 47.5 C 109.2 52.5 108.8 54.5 106.5 55.5 L 100 58 Z" fill="#E2E8F0" stroke="#111827" stroke-width="2.5" stroke-linejoin="round" />
+
+    <!-- Boxy Head Shell -->
+    <rect x="20" y="24" width="80" height="44.5" rx="6" fill="#FFFFFF" stroke="#111827" stroke-width="2.8" />
+    <path d="M 92 25.5 L 97 25.5 Q 98.5 25.5 98.5 27 L 98.5 64 Q 98.5 67 95.5 67 L 23 67 Q 21.5 67 21.5 65.5 L 21.5 63.5 L 91 63.5 Q 93.5 63.5 93.5 61 Z" fill="#E2E8F0" />
+
+    <!-- Giant Black Eyes -->
+    <circle cx="42.5" cy="46.2" r="15" fill="#E2E8F0" />
+    <circle cx="42.5" cy="46.2" r="14.2" fill="#111827" />
+    <circle cx="41" cy="44.5" r="4.8" fill="#FFFFFF" />
+    <circle cx="38" cy="54.2" r="1.6" fill="#FFFFFF" />
+
+    <circle cx="77.5" cy="46.2" r="15" fill="#E2E8F0" />
+    <circle cx="77.5" cy="46.2" r="14.2" fill="#111827" />
+    <circle cx="76" cy="44.5" r="4.8" fill="#FFFFFF" />
+    <circle cx="73" cy="54.2" r="1.6" fill="#FFFFFF" />
+  </g>
+</svg>
