@@ -17,46 +17,41 @@ import { useAppStore } from '@/store/useAppStore';
 
 interface WelcomePage {
   id: string;
-  icon: keyof typeof Ionicons.glyphMap;
-  eyebrow: string;
+  step: string;
   title: string;
   body: string;
-  highlights: { icon: keyof typeof Ionicons.glyphMap; label: string }[];
+  points: { icon: keyof typeof Ionicons.glyphMap; text: string }[];
 }
 
 const PAGES: WelcomePage[] = [
   {
-    id: 'companion',
-    icon: 'compass-outline',
-    eyebrow: 'WELCOME TO SHAPER',
-    title: 'Shape your day around your life',
-    body: 'An intelligent personal companion that adapts to your energy, health, learning goals, and real schedule—without rigid checklists.',
-    highlights: [
-      { icon: 'shield-checkmark-outline', label: 'Private & local on your device' },
-      { icon: 'sparkles-outline', label: 'Adaptive AI planning when you want it' },
+    id: 'plan',
+    step: '01 / 03',
+    title: 'Plan your day without the stress',
+    body: 'SHAPER learns your daily routine, sleep, study, and work hours to build a realistic schedule that actually fits your life.',
+    points: [
+      { icon: 'checkmark-circle-outline', text: 'Clear daily timeline for health, study, work, and habits' },
+      { icon: 'lock-closed-outline', text: 'No sign-up needed — your data stays private on your phone' },
     ],
   },
   {
-    id: 'spaces',
-    icon: 'layers-outline',
-    eyebrow: 'THREE FOCUSED SPACES',
-    title: 'Everything you need, nothing extra',
-    body: 'Move calmly between three clean screens designed to keep your routine clear and measurable.',
-    highlights: [
-      { icon: 'today-outline', label: 'Today — daily timeline, tasks & quick logs' },
-      { icon: 'bar-chart-outline', label: 'Reports — health, study, work & habits' },
-      { icon: 'chatbubble-outline', label: 'Assistant — plan, reschedule & review' },
+    id: 'track',
+    step: '02 / 03',
+    title: 'See your real progress clearly',
+    body: 'Track your daily completion, sleep, water, study sessions, and habits in one clean place based on what you actually do.',
+    points: [
+      { icon: 'bar-chart-outline', text: 'Simple charts for health, education, work, and habits' },
+      { icon: 'trending-up-outline', text: 'Spot your best hours and areas that need attention' },
     ],
   },
   {
-    id: 'start',
-    icon: 'calendar-outline',
-    eyebrow: 'READY WHEN YOU ARE',
-    title: 'Explore first, personalize anytime',
-    body: 'Enter the app with a clean slate right away. Whenever you are ready, start your personalized setup chat from Today or the AI Assistant.',
-    highlights: [
-      { icon: 'add-circle-outline', label: 'Add activities manually at any time' },
-      { icon: 'chatbubbles-outline', label: 'Or let SHAPER build your schedule via chat' },
+    id: 'talk',
+    step: '03 / 03',
+    title: 'Just talk to update your schedule',
+    body: 'Missed a task or running late? Tell your AI assistant by text or voice and it will find a better time for you.',
+    points: [
+      { icon: 'chatbubble-ellipses-outline', text: 'Set up or change your schedule anytime through normal chat' },
+      { icon: 'mic-outline', text: 'Speak naturally with live voice transcription' },
     ],
   },
 ];
@@ -98,17 +93,24 @@ export function WelcomeScreen() {
 
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
+      {/* Top Brand Header */}
       <View style={styles.topBar}>
-        <Text style={styles.brand}>SHAPER</Text>
+        <View style={styles.brandRow}>
+          <View style={styles.logoMark}>
+            <Text style={styles.logoLetter}>S</Text>
+          </View>
+          <Text style={styles.brand}>SHAPER</Text>
+        </View>
         {!isLast ? (
-          <Pressable onPress={finishWelcome} hitSlop={10} disabled={busy}>
+          <Pressable onPress={finishWelcome} hitSlop={10} disabled={busy} style={styles.skipPill}>
             <Text style={styles.skip}>Skip</Text>
           </Pressable>
         ) : (
-          <View style={{ width: 32 }} />
+          <View style={{ width: 48 }} />
         )}
       </View>
 
+      {/* Slides */}
       <FlatList
         ref={listRef}
         data={PAGES}
@@ -117,22 +119,25 @@ export function WelcomeScreen() {
         pagingEnabled
         showsHorizontalScrollIndicator={false}
         onMomentumScrollEnd={onMomentumEnd}
-        renderItem={({ item }) => (
+        renderItem={({ item, index: slideIndex }) => (
           <View style={[styles.page, { width }]}>
-            <View style={styles.iconCircle}>
-              <Ionicons name={item.icon} size={32} color={colors.accent} />
+            <View style={styles.stepPill}>
+              <Text style={styles.stepText}>{item.step}</Text>
             </View>
-            <Text style={styles.eyebrow}>{item.eyebrow}</Text>
+
+            {/* Monochrome Preview Graphic Card */}
+            <SlidePreview slideIndex={slideIndex} />
+
             <Text style={styles.title}>{item.title}</Text>
             <Text style={styles.body}>{item.body}</Text>
 
-            <View style={styles.highlights}>
-              {item.highlights.map((h) => (
-                <View key={h.label} style={styles.highlightRow}>
-                  <View style={styles.highlightIcon}>
-                    <Ionicons name={h.icon} size={16} color={colors.accent} />
+            <View style={styles.pointsCard}>
+              {item.points.map((p) => (
+                <View key={p.text} style={styles.pointRow}>
+                  <View style={styles.pointIcon}>
+                    <Ionicons name={p.icon} size={16} color={colors.text} />
                   </View>
-                  <Text style={styles.highlightText}>{h.label}</Text>
+                  <Text style={styles.pointText}>{p.text}</Text>
                 </View>
               ))}
             </View>
@@ -140,6 +145,7 @@ export function WelcomeScreen() {
         )}
       />
 
+      {/* Footer Controls */}
       <View style={styles.footer}>
         <View style={styles.dots}>
           {PAGES.map((p, i) => (
@@ -160,6 +166,69 @@ export function WelcomeScreen() {
   );
 }
 
+function SlidePreview({ slideIndex }: { slideIndex: number }) {
+  if (slideIndex === 0) {
+    return (
+      <View style={styles.previewCard}>
+        <View style={styles.previewHeader}>
+          <Text style={styles.previewLabel}>Today&apos;s Plan</Text>
+          <View style={styles.previewBadgeDark}>
+            <Text style={styles.previewBadgeDarkText}>75% Done</Text>
+          </View>
+        </View>
+        <View style={styles.previewTaskRow}>
+          <View style={styles.previewCheckFilled}>
+            <Ionicons name="checkmark" size={11} color="#FFFFFF" />
+          </View>
+          <Text style={styles.previewTaskDone}>Morning workout · 7:00 AM</Text>
+        </View>
+        <View style={styles.previewTaskRow}>
+          <View style={styles.previewCheckEmpty} />
+          <Text style={styles.previewTaskActive}>Python study session · 6:30 PM</Text>
+        </View>
+      </View>
+    );
+  }
+
+  if (slideIndex === 1) {
+    return (
+      <View style={styles.previewCard}>
+        <View style={styles.previewHeader}>
+          <Text style={styles.previewLabel}>Weekly Summary</Text>
+          <Text style={styles.previewMeta}>Last 7 days</Text>
+        </View>
+        <View style={styles.previewMetricRow}>
+          <View style={styles.previewMetricBox}>
+            <Text style={styles.previewMetricVal}>84%</Text>
+            <Text style={styles.previewMetricLbl}>Completed</Text>
+          </View>
+          <View style={styles.previewMetricBox}>
+            <Text style={styles.previewMetricVal}>7.6h</Text>
+            <Text style={styles.previewMetricLbl}>Avg Sleep</Text>
+          </View>
+          <View style={styles.previewMetricBox}>
+            <Text style={styles.previewMetricVal}>5.5h</Text>
+            <Text style={styles.previewMetricLbl}>Study Time</Text>
+          </View>
+        </View>
+      </View>
+    );
+  }
+
+  return (
+    <View style={styles.previewCard}>
+      <View style={styles.previewChatUser}>
+        <Text style={styles.previewChatUserText}>I missed my Python lesson today.</Text>
+      </View>
+      <View style={styles.previewChatAi}>
+        <Text style={styles.previewChatAiText}>
+          No problem. You have 45 minutes free tomorrow at 6:00 PM — want me to move it there?
+        </Text>
+      </View>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   topBar: {
@@ -170,81 +239,219 @@ const styles = StyleSheet.create({
     paddingTop: spacing.md,
     paddingBottom: spacing.sm,
   },
+  brandRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  logoMark: {
+    width: 30,
+    height: 30,
+    borderRadius: 9,
+    backgroundColor: colors.text,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  logoLetter: {
+    color: '#FFFFFF',
+    fontSize: 16,
+    fontWeight: '800',
+  },
   brand: {
-    fontSize: 15,
-    fontWeight: '700',
-    letterSpacing: 2,
+    fontSize: 16,
+    fontWeight: '800',
+    letterSpacing: 1.5,
     color: colors.text,
   },
+  skipPill: {
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: radius.pill,
+    backgroundColor: colors.surfaceMuted,
+  },
   skip: {
-    ...typography.body,
-    color: colors.textSecondary,
-    fontWeight: '500',
+    fontSize: 13,
+    color: colors.text,
+    fontWeight: '600',
   },
   page: {
     flex: 1,
     paddingHorizontal: spacing.xxl,
     justifyContent: 'center',
   },
-  iconCircle: {
-    width: 64,
-    height: 64,
-    borderRadius: 20,
-    backgroundColor: colors.accentSoft,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: spacing.xl,
-  },
-  eyebrow: {
-    ...typography.micro,
-    color: colors.accent,
-    letterSpacing: 1.1,
-    marginBottom: spacing.sm,
-  },
-  title: {
-    ...typography.display,
-    fontSize: 30,
-    lineHeight: 36,
-    color: colors.text,
+  stepPill: {
+    alignSelf: 'flex-start',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: radius.pill,
+    backgroundColor: colors.surfaceMuted,
+    borderWidth: 1,
+    borderColor: colors.border,
     marginBottom: spacing.md,
   },
-  body: {
-    ...typography.body,
-    color: colors.textSecondary,
-    lineHeight: 23,
-    marginBottom: spacing.xl,
+  stepText: {
+    ...typography.micro,
+    color: colors.text,
   },
-  highlights: {
+  previewCard: {
     backgroundColor: colors.surface,
     borderRadius: radius.lg,
     borderWidth: 1,
     borderColor: colors.border,
     padding: spacing.lg,
+    gap: spacing.sm + 2,
+    marginBottom: spacing.xl,
+  },
+  previewHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 2,
+  },
+  previewLabel: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: colors.text,
+  },
+  previewMeta: {
+    fontSize: 12,
+    color: colors.textSecondary,
+  },
+  previewBadgeDark: {
+    backgroundColor: colors.text,
+    paddingHorizontal: 9,
+    paddingVertical: 3,
+    borderRadius: radius.pill,
+  },
+  previewBadgeDarkText: {
+    color: '#FFFFFF',
+    fontSize: 11,
+    fontWeight: '600',
+  },
+  previewTaskRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    paddingVertical: 4,
+  },
+  previewCheckFilled: {
+    width: 18,
+    height: 18,
+    borderRadius: 9,
+    backgroundColor: colors.text,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  previewCheckEmpty: {
+    width: 18,
+    height: 18,
+    borderRadius: 9,
+    borderWidth: 1.8,
+    borderColor: colors.text,
+  },
+  previewTaskDone: {
+    fontSize: 13,
+    color: colors.textSecondary,
+    textDecorationLine: 'line-through',
+  },
+  previewTaskActive: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: colors.text,
+  },
+  previewMetricRow: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+  },
+  previewMetricBox: {
+    flex: 1,
+    backgroundColor: colors.background,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.border,
+    padding: spacing.sm + 2,
+  },
+  previewMetricVal: {
+    fontSize: 17,
+    fontWeight: '700',
+    color: colors.text,
+  },
+  previewMetricLbl: {
+    fontSize: 11,
+    color: colors.textSecondary,
+    marginTop: 2,
+  },
+  previewChatUser: {
+    alignSelf: 'flex-end',
+    backgroundColor: colors.text,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: radius.md,
+  },
+  previewChatUserText: {
+    color: '#FFFFFF',
+    fontSize: 12,
+    fontWeight: '500',
+  },
+  previewChatAi: {
+    alignSelf: 'flex-start',
+    backgroundColor: colors.background,
+    borderWidth: 1,
+    borderColor: colors.border,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: radius.md,
+  },
+  previewChatAiText: {
+    color: colors.text,
+    fontSize: 12,
+    lineHeight: 17,
+  },
+  title: {
+    ...typography.display,
+    fontSize: 28,
+    lineHeight: 34,
+    color: colors.text,
+    marginBottom: spacing.sm + 2,
+  },
+  body: {
+    ...typography.body,
+    color: colors.textSecondary,
+    lineHeight: 22,
+    marginBottom: spacing.lg,
+  },
+  pointsCard: {
+    backgroundColor: colors.surface,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: colors.border,
+    padding: spacing.md + 2,
     gap: spacing.md,
   },
-  highlightRow: {
+  pointRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
   },
-  highlightIcon: {
-    width: 30,
-    height: 30,
+  pointIcon: {
+    width: 32,
+    height: 32,
     borderRadius: 10,
-    backgroundColor: colors.accentSoft,
+    backgroundColor: colors.surfaceMuted,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  highlightText: {
+  pointText: {
     flex: 1,
-    fontSize: 14,
+    fontSize: 13.5,
     fontWeight: '500',
     color: colors.text,
+    lineHeight: 19,
   },
   footer: {
     paddingHorizontal: spacing.xxl,
     paddingBottom: spacing.xl,
-    paddingTop: spacing.md,
+    paddingTop: spacing.sm,
     gap: spacing.lg,
   },
   dots: {
@@ -259,15 +466,15 @@ const styles = StyleSheet.create({
     backgroundColor: colors.border,
   },
   dotActive: {
-    width: 24,
-    backgroundColor: colors.accent,
+    width: 26,
+    backgroundColor: colors.text,
   },
   primaryBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    backgroundColor: colors.accent,
+    backgroundColor: colors.text,
     borderRadius: radius.lg,
     paddingVertical: 15,
   },

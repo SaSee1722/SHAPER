@@ -86,8 +86,8 @@ const styles = StyleSheet.create({
   card: {
     backgroundColor: colors.surface,
     borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: '#D5DDFE',
+    borderWidth: 1.5,
+    borderColor: colors.text,
     padding: spacing.md + 2,
     marginVertical: spacing.xs,
   },

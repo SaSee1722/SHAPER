@@ -134,9 +134,9 @@ export function SettingsModalScreen() {
       <ScrollView contentContainerStyle={styles.scroll}>
         {/* AI Backend Configuration */}
         <View style={[cardStyle, styles.card]}>
-          <Text style={styles.sectionTitle}>AI Backend Server</Text>
+          <Text style={styles.sectionTitle}>AI Server Connection</Text>
           <Text style={styles.caption}>
-            API keys stay strictly on the server (server/.env) and are never bundled into the mobile app.
+            Your AI keys stay safely on the server and are never stored inside the phone app.
           </Text>
 
           <View style={styles.statusRow}>
@@ -144,11 +144,10 @@ export function SettingsModalScreen() {
               style={[
                 styles.dot,
                 {
-                  backgroundColor: backendHealth?.reachable
-                    ? backendHealth.aiConfigured
-                      ? colors.success
-                      : colors.warning
-                    : colors.danger,
+                  backgroundColor:
+                    backendHealth?.reachable && backendHealth?.aiConfigured
+                      ? colors.text
+                      : colors.textTertiary,
                 },
               ]}
             />
@@ -156,8 +155,8 @@ export function SettingsModalScreen() {
               {backendHealth?.reachable
                 ? backendHealth.aiConfigured
                   ? `Connected · ${backendHealth.model}`
-                  : 'Reachable · LLM_API_KEY missing in server/.env'
-                : 'Backend not reachable'}
+                  : 'Server reached · AI key not set on server'
+                : 'Server not connected'}
             </Text>
           </View>
 

@@ -186,12 +186,12 @@ export function TodayScreen() {
           <View style={[cardStyle, styles.setupCard]}>
             <View style={styles.setupTop}>
               <View style={styles.setupIcon}>
-                <Ionicons name="sparkles-outline" size={18} color={colors.accent} />
+                <Ionicons name="sparkles-outline" size={18} color={colors.text} />
               </View>
               <View style={{ flex: 1 }}>
-                <Text style={styles.setupTitle}>Personalize SHAPER with AI</Text>
+                <Text style={styles.setupTitle}>Set up your daily plan with AI</Text>
                 <Text style={styles.setupBody}>
-                  Share your routine, health, study, or work in a quick chat so SHAPER can build your schedule and learning roadmap.
+                  Tell SHAPER about your daily routine, sleep, study, or work in a quick chat to build your schedule.
                 </Text>
               </View>
             </View>
@@ -200,7 +200,7 @@ export function TodayScreen() {
               style={({ pressed }) => [styles.setupBtn, pressed && { opacity: 0.8 }]}
             >
               <Text style={styles.setupBtnText}>
-                {user.onboardingPhase !== 'basic' ? 'Resume Lifestyle Setup' : 'Start Lifestyle Setup'}
+                {user.onboardingPhase !== 'basic' ? 'Continue Setup Chat' : 'Start Setup Chat'}
               </Text>
               <Ionicons name="arrow-forward" size={15} color="#FFFFFF" />
             </Pressable>
@@ -273,14 +273,14 @@ export function TodayScreen() {
         {/* AI Recommendations */}
         {insights.length > 0 ? (
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>SHAPER Insights</Text>
+            <Text style={styles.sectionTitle}>Daily Suggestions</Text>
             {insights.slice(0, 2).map((ins) => (
               <View key={ins.id} style={styles.insightCard}>
                 <View style={styles.insightHeader}>
                   <Ionicons
-                    name={ins.type === 'warning' ? 'alert-circle-outline' : 'sparkles-outline'}
+                    name={ins.type === 'warning' ? 'alert-circle-outline' : 'bulb-outline'}
                     size={16}
-                    color={ins.type === 'warning' ? colors.warning : colors.accent}
+                    color={colors.text}
                   />
                   <Text style={styles.insightTitle}>{ins.title}</Text>
                   <Pressable onPress={() => dismissInsight(ins.id)} hitSlop={8}>
@@ -297,7 +297,7 @@ export function TodayScreen() {
         {missedTasks.length > 0 ? (
           <View style={styles.section}>
             <View style={styles.sectionRow}>
-              <Text style={styles.sectionTitle}>Missed & Needs Rescheduling</Text>
+              <Text style={styles.sectionTitle}>Missed Tasks</Text>
               <Text style={styles.countBadge}>{missedTasks.length}</Text>
             </View>
             {missedTasks.slice(0, 4).map((t) => (
@@ -334,19 +334,19 @@ export function TodayScreen() {
 
         {/* Daily Schedule & Timeline */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Today&apos;s Schedule</Text>
+          <Text style={styles.sectionTitle}>Today&apos;s Plan</Text>
           {filteredTasks.length === 0 ? (
             <View style={[cardStyle, styles.emptyCard]}>
-              <Text style={styles.emptyTitle}>Nothing in this view yet</Text>
+              <Text style={styles.emptyTitle}>No tasks here yet</Text>
               <Text style={styles.emptySub}>
-                Tap + to add an activity, or ask SHAPER in the Assistant tab to plan your day.
+                Tap + to add a task, or open the Assistant tab to plan your day.
               </Text>
             </View>
           ) : (
             <>
               {upcomingTimed.length > 0 ? (
                 <>
-                  <Text style={styles.subLabel}>UPCOMING TIMELINE</Text>
+                  <Text style={styles.subLabel}>SCHEDULED</Text>
                   {upcomingTimed.map((t) => (
                     <TaskCard
                       key={t.id}
@@ -472,7 +472,7 @@ const styles = StyleSheet.create({
   errorText: { fontSize: 13, color: colors.danger },
   setupCard: {
     marginBottom: spacing.lg,
-    borderColor: '#D5DDFE',
+    borderColor: colors.text,
     gap: spacing.md,
   },
   setupTop: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md },

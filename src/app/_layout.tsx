@@ -53,9 +53,12 @@ export default function RootLayout() {
       <SafeAreaProvider>
         <StatusBar style="dark" />
         <View style={styles.splash}>
+          <View style={styles.splashLogo}>
+            <Text style={styles.splashLogoLetter}>S</Text>
+          </View>
           <Text style={styles.splashTitle}>SHAPER</Text>
-          <Text style={styles.splashTag}>Personal Life Companion</Text>
-          <ActivityIndicator size="small" color={colors.accent} style={styles.splashLoader} />
+          <Text style={styles.splashTag}>Your daily life assistant</Text>
+          <ActivityIndicator size="small" color={colors.text} style={styles.splashLoader} />
         </View>
       </SafeAreaProvider>
     );
@@ -81,16 +84,29 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 8,
   },
+  splashLogo: {
+    width: 56,
+    height: 56,
+    borderRadius: 16,
+    backgroundColor: colors.text,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 8,
+  },
+  splashLogoLetter: {
+    color: '#FFFFFF',
+    fontSize: 28,
+    fontWeight: '800',
+  },
   splashTitle: {
     ...typography.display,
-    fontSize: 32,
+    fontSize: 28,
     color: colors.text,
-    letterSpacing: 4,
+    letterSpacing: 3,
   },
   splashTag: {
     ...typography.caption,
     color: colors.textSecondary,
-    letterSpacing: 0.6,
   },
   splashLoader: {
     marginTop: 18,

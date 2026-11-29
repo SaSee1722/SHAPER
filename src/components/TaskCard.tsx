@@ -132,11 +132,11 @@ const styles = StyleSheet.create({
   },
   cardDone: {
     opacity: 0.72,
-    backgroundColor: '#FAF9F7',
+    backgroundColor: '#F7F7F7',
   },
   cardMissed: {
-    borderColor: '#F3C7C3',
-    backgroundColor: '#FFFDFC',
+    borderColor: '#0A0A0A',
+    backgroundColor: '#FFFFFF',
   },
   pressed: { opacity: 0.75 },
   topRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md },

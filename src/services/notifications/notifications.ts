@@ -43,7 +43,7 @@ export async function ensureNotificationPermissions(): Promise<boolean> {
       name: 'Scheduled Activities',
       importance: AndroidImportance.HIGH,
       vibrationPattern: [0, 200, 120, 200],
-      lightColor: '#3D5AFE',
+      lightColor: '#0A0A0A',
     });
     await setNotificationChannelAsync(REVIEW_CHANNEL_ID, {
       name: 'Daily Evening Review',

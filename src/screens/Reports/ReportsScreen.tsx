@@ -68,7 +68,7 @@ export function ReportsScreen() {
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
       <ScreenHeader
-        subtitle="Real recorded metrics"
+        subtitle="Your progress & daily stats"
         title="Reports"
         secondaryRightIcon="sparkles-outline"
         onSecondaryRightPress={askAiForAnalysis}
@@ -108,11 +108,11 @@ export function ReportsScreen() {
             {/* E. OVERALL PERFORMANCE */}
             {show('overall') ? (
               <View style={[cardStyle, styles.cardGap]}>
-                <SectionTitle icon="analytics-outline" color={colors.accent} title="Overall Performance" />
+                <SectionTitle icon="analytics-outline" color={colors.text} title="Overall Progress" />
                 <View style={styles.ringRow}>
-                  <MetricRing label="Today" pct={reports.overall.dailyRate} color={colors.accent} />
-                  <MetricRing label="7 Days" pct={reports.overall.weeklyRate} color={colors.success} />
-                  <MetricRing label="30 Days" pct={reports.overall.monthlyRate} color="#7A5AF8" />
+                  <MetricRing label="Today" pct={reports.overall.dailyRate} color={colors.text} />
+                  <MetricRing label="7 Days" pct={reports.overall.weeklyRate} color={colors.text} />
+                  <MetricRing label="30 Days" pct={reports.overall.monthlyRate} color={colors.textSecondary} />
                 </View>
 
                 {reports.overall.totalRecordedTasks > 0 ? (
@@ -164,8 +164,8 @@ export function ReportsScreen() {
                 ) : null}
 
                 <Pressable onPress={askAiForAnalysis} style={styles.aiButton}>
-                  <Ionicons name="sparkles-outline" size={15} color={colors.accent} />
-                  <Text style={styles.aiButtonText}>Explain my progress with AI</Text>
+                  <Ionicons name="sparkles-outline" size={15} color="#FFFFFF" />
+                  <Text style={styles.aiButtonText}>Ask AI to explain my progress</Text>
                 </Pressable>
               </View>
             ) : null}
@@ -476,9 +476,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    backgroundColor: colors.accentSoft,
-    paddingVertical: 10,
+    backgroundColor: colors.text,
+    paddingVertical: 11,
     borderRadius: radius.md,
   },
-  aiButtonText: { fontSize: 13, fontWeight: '600', color: colors.accent },
+  aiButtonText: { fontSize: 13, fontWeight: '600', color: '#FFFFFF' },
 });

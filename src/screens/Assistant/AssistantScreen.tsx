@@ -184,10 +184,10 @@ export function AssistantScreen() {
 
   const subtitle =
     mode === 'onboarding'
-      ? `Lifestyle Setup · ${user?.onboardingPhase || 'basic'}`
+      ? `Setting up your plan · ${user?.onboardingPhase || 'basic'}`
       : mode === 'review'
-        ? 'Evening Daily Review'
-        : 'Personal Companion';
+        ? 'Evening Check-In'
+        : 'AI Assistant';
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
@@ -209,14 +209,14 @@ export function AssistantScreen() {
           style={({ pressed }) => [styles.setupBanner, pressed && { opacity: 0.8 }]}
         >
           <View style={styles.setupBannerLeft}>
-            <Ionicons name="sparkles-outline" size={16} color={colors.accent} />
+            <Ionicons name="sparkles-outline" size={16} color={colors.text} />
             <Text style={styles.setupBannerText}>
               {user.onboardingPhase !== 'basic'
-                ? 'Resume guided lifestyle setup'
-                : 'Start guided lifestyle setup to build your schedule'}
+                ? 'Continue setting up your daily schedule'
+                : 'Set up your daily schedule with AI'}
             </Text>
           </View>
-          <Ionicons name="arrow-forward" size={15} color={colors.accent} />
+          <Ionicons name="arrow-forward" size={15} color={colors.text} />
         </Pressable>
       ) : null}
 
@@ -283,7 +283,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm + 2,
     borderRadius: radius.md,
-    backgroundColor: colors.accentSoft,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.text,
   },
   setupBannerLeft: {
     flexDirection: 'row',
@@ -294,7 +296,7 @@ const styles = StyleSheet.create({
   setupBannerText: {
     fontSize: 13,
     fontWeight: '600',
-    color: colors.accent,
+    color: colors.text,
     flex: 1,
   },
 });

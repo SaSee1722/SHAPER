@@ -249,13 +249,13 @@ export function ChatThread({
     >
       {showSetupBanner ? (
         <Pressable onPress={onOpenSettings} style={styles.statusBanner}>
-          <Ionicons name="cloud-offline-outline" size={16} color={colors.warning} />
+          <Ionicons name="cloud-offline-outline" size={16} color={colors.text} />
           <Text style={styles.statusBannerText}>
             {!backendReachable
-              ? 'AI backend not reachable. Start server/ or configure URL in Settings.'
-              : 'AI provider API key not configured on server (LLM_API_KEY). Tap to check Settings.'}
+              ? 'AI server is offline. Tap to check connection in Settings.'
+              : 'AI key is not set on the server. Tap to check Settings.'}
           </Text>
-          {onOpenSettings ? <Ionicons name="chevron-forward" size={15} color={colors.warning} /> : null}
+          {onOpenSettings ? <Ionicons name="chevron-forward" size={15} color={colors.text} /> : null}
         </Pressable>
       ) : null}
 
@@ -414,16 +414,17 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
-    backgroundColor: colors.warningSoft,
+    backgroundColor: colors.surfaceMuted,
     paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.sm,
+    paddingVertical: spacing.sm + 2,
     borderBottomWidth: 1,
-    borderBottomColor: '#EED9AC',
+    borderBottomColor: colors.border,
   },
   statusBannerText: {
     flex: 1,
     fontSize: 12,
-    color: '#7E5409',
+    fontWeight: '500',
+    color: colors.text,
   },
   listContent: {
     paddingHorizontal: spacing.lg,
