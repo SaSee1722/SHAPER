@@ -407,7 +407,7 @@ function Bullet({ text, color }: { text: string; color: string }) {
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
-  scroll: { paddingHorizontal: spacing.xl, paddingBottom: spacing.xxxl },
+  scroll: { paddingHorizontal: spacing.xl, paddingBottom: 112 },
   tabRow: { gap: spacing.sm, paddingBottom: spacing.md },
   tabPill: {
     paddingHorizontal: 13,

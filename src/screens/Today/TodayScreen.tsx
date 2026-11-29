@@ -462,7 +462,7 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.md },
   loadingText: { ...typography.body, color: colors.textSecondary },
-  scroll: { paddingHorizontal: spacing.xl, paddingBottom: spacing.xxxl },
+  scroll: { paddingHorizontal: spacing.xl, paddingBottom: 112 },
   errorBanner: {
     backgroundColor: colors.dangerSoft,
     borderRadius: radius.md,

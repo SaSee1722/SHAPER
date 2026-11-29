@@ -1,7 +1,23 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
 import React from 'react';
-import { colors } from '@/constants/theme';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { colors, radius, spacing } from '@/constants/theme';
+
+type TabBarProps = Parameters<NonNullable<React.ComponentProps<typeof Tabs>['tabBar']>>[0];
+
+const TAB_META: Record<
+  string,
+  {
+    label: string;
+    icon: keyof typeof Ionicons.glyphMap;
+    activeIcon: keyof typeof Ionicons.glyphMap;
+  }
+> = {
+  index: { label: 'Today', icon: 'today-outline', activeIcon: 'today' },
+  reports: { label: 'Reports', icon: 'bar-chart-outline', activeIcon: 'bar-chart' },
+  assistant: { label: 'Assistant', icon: 'chatbubble-outline', activeIcon: 'chatbubble' },
+};
 
 export default function TabsLayout() {
   return (
@@ -9,49 +25,112 @@ export default function TabsLayout() {
       screenOptions={{
         headerShown: false,
         tabBarHideOnKeyboard: true,
-        tabBarActiveTintColor: colors.accent,
-        tabBarInactiveTintColor: colors.textTertiary,
-        tabBarStyle: {
-          backgroundColor: colors.surface,
-          borderTopColor: colors.border,
-          height: 60,
-          paddingBottom: 8,
-          paddingTop: 6,
-        },
-        tabBarLabelStyle: {
-          fontSize: 11,
-          fontWeight: '600',
-        },
       }}
+      tabBar={(props) => <FloatingTabBar {...props} />}
     >
-      <Tabs.Screen
-        name="index"
-        options={{
-          title: 'Today',
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="today-outline" size={size - 1} color={typeof color === 'string' ? color : colors.textTertiary} />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="reports"
-        options={{
-          title: 'Reports',
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="bar-chart-outline" size={size - 1} color={typeof color === 'string' ? color : colors.textTertiary} />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="assistant"
-        options={{
-          title: 'Assistant',
-          tabBarStyle: { display: 'none' },
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="chatbubble-outline" size={size - 1} color={typeof color === 'string' ? color : colors.textTertiary} />
-          ),
-        }}
-      />
+      <Tabs.Screen name="index" options={{ title: 'Today' }} />
+      <Tabs.Screen name="reports" options={{ title: 'Reports' }} />
+      <Tabs.Screen name="assistant" options={{ title: 'Assistant' }} />
     </Tabs>
   );
 }
+
+function FloatingTabBar({ state, navigateToTab, insets }: TabBarProps) {
+  const currentRoute = state.routes[state.index]?.name;
+
+  // Hide the floating nav bar inside the full-screen Assistant chat view.
+  if (currentRoute === 'assistant') {
+    return null;
+  }
+
+  return (
+    <View
+      pointerEvents="box-none"
+      style={[styles.wrapper, { bottom: Math.max(16, insets.bottom + 8) }]}
+    >
+      <View style={styles.pillBar}>
+        {state.routes.map((route, idx) => {
+          const meta = TAB_META[route.name];
+          if (!meta) return null;
+          const isFocused = state.index === idx;
+
+          const onPress = () => {
+            if (!isFocused) {
+              navigateToTab(route.key);
+            }
+          };
+
+          return (
+            <Pressable
+              key={route.key}
+              onPress={onPress}
+              accessibilityRole="tab"
+              accessibilityState={isFocused ? { selected: true } : {}}
+              style={({ pressed }) => [
+                styles.tabItem,
+                isFocused && styles.tabItemActive,
+                pressed && styles.pressed,
+              ]}
+            >
+              <Ionicons
+                name={isFocused ? meta.activeIcon : meta.icon}
+                size={17}
+                color={isFocused ? '#FFFFFF' : colors.textSecondary}
+              />
+              <Text style={[styles.tabLabel, isFocused && styles.tabLabelActive]}>
+                {meta.label}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  wrapper: {
+    position: 'absolute',
+    left: spacing.xl,
+    right: spacing.xl,
+    alignItems: 'center',
+  },
+  pillBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: colors.surface,
+    borderRadius: radius.pill,
+    borderWidth: 1,
+    borderColor: colors.border,
+    padding: 6,
+    gap: 6,
+    shadowColor: '#000000',
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.08,
+    shadowRadius: 18,
+    elevation: 8,
+  },
+  tabItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    borderRadius: radius.pill,
+  },
+  tabItemActive: {
+    backgroundColor: colors.text,
+  },
+  tabLabel: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: colors.textSecondary,
+  },
+  tabLabelActive: {
+    color: '#FFFFFF',
+  },
+  pressed: {
+    opacity: 0.8,
+  },
+});
