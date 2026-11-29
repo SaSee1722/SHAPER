@@ -1,8 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
-  Animated,
   Dimensions,
   Pressable,
   ScrollView,
@@ -17,6 +16,7 @@ import Svg, { Circle } from 'react-native-svg';
 import { cardStyle, colors, radius, spacing, typography } from '@/constants/theme';
 import { ProgressRing } from '@/components/ProgressRing';
 import { ScreenHeader } from '@/components/ScreenHeader';
+import { type MascotMood, ShaperMascot } from '@/components/ShaperMascot';
 import { useAppStore } from '@/store/useAppStore';
 
 type AriseSection = 'dashboard' | 'workouts' | 'nutrition' | 'sleep';
@@ -133,19 +133,6 @@ export function AriseScreen() {
   const [sleepFocusActive, setSleepFocusActive] = useState(false);
   const [stepsCount, setStepsCount] = useState(8420);
 
-  // Subtle floating animation for Pip companion badge
-  const [bounceAnim] = useState(() => new Animated.Value(0));
-  useEffect(() => {
-    const loop = Animated.loop(
-      Animated.sequence([
-        Animated.timing(bounceAnim, { toValue: -4, duration: 1400, useNativeDriver: true }),
-        Animated.timing(bounceAnim, { toValue: 0, duration: 1400, useNativeDriver: true }),
-      ])
-    );
-    loop.start();
-    return () => loop.stop();
-  }, [bounceAnim]);
-
   const waterLiters = healthGuidance?.todayWaterLiters ?? 1.75;
   const waterTarget = healthGuidance?.recommendedWaterLiters ?? 2.5;
   const sleepHours = healthGuidance?.lastSleepHours ?? 7.8;
@@ -168,6 +155,18 @@ export function AriseScreen() {
 
   const hiitMinutes = 48 + (circuitCompletedCount - 1) * 6 + (upperCompletedCount - 3) * 6;
   const streakDays = Math.max(14, (reports?.health.exerciseSessions7d ?? 0) + 12);
+
+  const mascotMood: MascotMood = useMemo(() => {
+    if (section === 'sleep' && sleepFocusActive) return 'sleep';
+    if (
+      (section === 'dashboard' && upperCompletedCount === upperSets.length) ||
+      (section === 'workouts' && circuitCompletedCount === circuitSets.length)
+    ) {
+      return 'happy';
+    }
+    if (section === 'workouts') return 'focus';
+    return 'calm';
+  }, [section, sleepFocusActive, upperCompletedCount, upperSets.length, circuitCompletedCount, circuitSets.length]);
 
   const pipMessage = useMemo(() => {
     if (section === 'dashboard') {
@@ -303,16 +302,10 @@ export function AriseScreen() {
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
         {/* Animated Pip Companion Card */}
         <View style={styles.pipCard}>
-          <Animated.View style={[styles.pipAvatar, { transform: [{ translateY: bounceAnim }] }]}>
-            <View style={styles.pipEyesRow}>
-              <View style={styles.pipEye} />
-              <View style={styles.pipEye} />
-            </View>
-            <View style={styles.pipSmile} />
-          </Animated.View>
+          <ShaperMascot size={54} mood={mascotMood} />
           <View style={styles.pipContent}>
             <View style={styles.pipHeaderRow}>
-              <Text style={styles.pipName}>PIP · VITALITY COMPANION</Text>
+              <Text style={styles.pipName}>PIP · SHAPER COMPANION</Text>
               <View style={styles.streakBadge}>
                 <Ionicons name="flame" size={11} color="#FFFFFF" />
                 <Text style={styles.streakText}>{streakDays}d streak</Text>

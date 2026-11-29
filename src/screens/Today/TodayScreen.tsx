@@ -16,6 +16,7 @@ import { HealthLogModal } from '@/components/HealthLogModal';
 import { ProgressRing } from '@/components/ProgressRing';
 import { ProposalCard } from '@/components/ProposalCard';
 import { ScreenHeader } from '@/components/ScreenHeader';
+import { ShaperMascot } from '@/components/ShaperMascot';
 import { TaskCard } from '@/components/TaskCard';
 import { TaskEditorModal } from '@/components/TaskEditorModal';
 import { useAppStore } from '@/store/useAppStore';
@@ -185,9 +186,7 @@ export function TodayScreen() {
         {user && !user.onboardingCompleted ? (
           <View style={[cardStyle, styles.setupCard]}>
             <View style={styles.setupTop}>
-              <View style={styles.setupIcon}>
-                <Ionicons name="sparkles-outline" size={18} color={colors.text} />
-              </View>
+              <ShaperMascot size={50} mood="happy" />
               <View style={{ flex: 1 }}>
                 <Text style={styles.setupTitle}>Set up your daily plan with AI</Text>
                 <Text style={styles.setupBody}>
@@ -337,6 +336,7 @@ export function TodayScreen() {
           <Text style={styles.sectionTitle}>Today&apos;s Plan</Text>
           {filteredTasks.length === 0 ? (
             <View style={[cardStyle, styles.emptyCard]}>
+              <ShaperMascot size={52} mood="calm" />
               <Text style={styles.emptyTitle}>No tasks here yet</Text>
               <Text style={styles.emptySub}>
                 Tap + to add a task, or open the Assistant tab to plan your day.

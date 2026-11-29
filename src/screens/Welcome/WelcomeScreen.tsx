@@ -12,6 +12,7 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { ShaperMascot } from '@/components/ShaperMascot';
 import { colors, radius, spacing, typography } from '@/constants/theme';
 import { useAppStore } from '@/store/useAppStore';
 
@@ -96,9 +97,7 @@ export function WelcomeScreen() {
       {/* Top Brand Header */}
       <View style={styles.topBar}>
         <View style={styles.brandRow}>
-          <View style={styles.logoMark}>
-            <Text style={styles.logoLetter}>S</Text>
-          </View>
+          <ShaperMascot size={38} mood="happy" />
           <Text style={styles.brand}>SHAPER</Text>
         </View>
         {!isLast ? (
