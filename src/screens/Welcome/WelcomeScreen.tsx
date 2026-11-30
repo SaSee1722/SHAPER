@@ -268,11 +268,11 @@ const styles = StyleSheet.create({
   logoLetter: {
     color: '#FFFFFF',
     fontSize: 16,
-    fontWeight: '800',
+    fontFamily: 'SpaceGrotesk_700Bold', fontWeight: '800',
   },
   brand: {
     fontSize: 16,
-    fontWeight: '800',
+    fontFamily: 'SpaceGrotesk_700Bold', fontWeight: '800',
     letterSpacing: 1.5,
     color: colors.text,
   },
@@ -285,7 +285,7 @@ const styles = StyleSheet.create({
   skip: {
     fontSize: 13,
     color: colors.text,
-    fontWeight: '600',
+    fontFamily: 'SpaceGrotesk_600SemiBold', fontWeight: '600',
   },
   page: {
     flex: 1,
@@ -333,7 +333,7 @@ const styles = StyleSheet.create({
   },
   previewLabel: {
     fontSize: 13,
-    fontWeight: '700',
+    fontFamily: 'SpaceGrotesk_700Bold', fontWeight: '700',
     color: colors.text,
   },
   previewMeta: {
@@ -349,7 +349,7 @@ const styles = StyleSheet.create({
   previewBadgeDarkText: {
     color: '#FFFFFF',
     fontSize: 11,
-    fontWeight: '600',
+    fontFamily: 'SpaceGrotesk_600SemiBold', fontWeight: '600',
   },
   previewTaskRow: {
     flexDirection: 'row',
@@ -379,7 +379,7 @@ const styles = StyleSheet.create({
   },
   previewTaskActive: {
     fontSize: 13,
-    fontWeight: '600',
+    fontFamily: 'SpaceGrotesk_600SemiBold', fontWeight: '600',
     color: colors.text,
   },
   previewMetricRow: {
@@ -396,7 +396,7 @@ const styles = StyleSheet.create({
   },
   previewMetricVal: {
     fontSize: 17,
-    fontWeight: '700',
+    fontFamily: 'SpaceGrotesk_700Bold', fontWeight: '700',
     color: colors.text,
   },
   previewMetricLbl: {
@@ -414,7 +414,7 @@ const styles = StyleSheet.create({
   previewChatUserText: {
     color: '#FFFFFF',
     fontSize: 12,
-    fontWeight: '500',
+    fontFamily: 'SpaceGrotesk_600SemiBold', fontWeight: '500',
   },
   previewChatAi: {
     alignSelf: 'flex-start',
@@ -467,7 +467,7 @@ const styles = StyleSheet.create({
   pointText: {
     flex: 1,
     fontSize: 13.5,
-    fontWeight: '500',
+    fontFamily: 'SpaceGrotesk_600SemiBold', fontWeight: '500',
     color: colors.text,
     lineHeight: 19,
   },
@@ -503,7 +503,7 @@ const styles = StyleSheet.create({
   },
   primaryBtnText: {
     fontSize: 16,
-    fontWeight: '600',
+    fontFamily: 'SpaceGrotesk_600SemiBold', fontWeight: '600',
     color: '#FFFFFF',
   },
   pressed: { opacity: 0.85 },

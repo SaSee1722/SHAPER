@@ -295,7 +295,7 @@ const styles = StyleSheet.create({
   },
   setupBannerText: {
     fontSize: 13,
-    fontWeight: '600',
+    fontFamily: 'SpaceGrotesk_600SemiBold', fontWeight: '600',
     color: colors.text,
     flex: 1,
   },

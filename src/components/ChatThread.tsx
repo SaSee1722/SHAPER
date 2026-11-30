@@ -447,7 +447,7 @@ const styles = StyleSheet.create({
   statusBannerText: {
     flex: 1,
     fontSize: 12,
-    fontWeight: '500',
+    fontFamily: 'SpaceGrotesk_600SemiBold', fontWeight: '500',
     color: colors.text,
   },
   listContent: {
@@ -522,7 +522,7 @@ const styles = StyleSheet.create({
     paddingVertical: 5,
     borderRadius: radius.pill,
   },
-  retryText: { fontSize: 12, fontWeight: '600', color: colors.danger },
+  retryText: { fontSize: 12, fontFamily: 'SpaceGrotesk_600SemiBold', fontWeight: '600', color: colors.danger },
   quickRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -538,7 +538,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 6,
   },
-  quickChipText: { fontSize: 12, fontWeight: '500', color: colors.text },
+  quickChipText: { fontSize: 12, fontFamily: 'SpaceGrotesk_600SemiBold', fontWeight: '500', color: colors.text },
   composerBar: {
     flexDirection: 'row',
     alignItems: 'flex-end',

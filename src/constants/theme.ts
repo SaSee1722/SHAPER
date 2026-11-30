@@ -1,17 +1,17 @@
-import { Platform } from 'react-native';
 import type { Category, Priority } from '@/types';
 
-const sansRegular = Platform.select({
-  ios: 'System',
-  android: 'sans-serif',
-  default: 'System',
-});
-
-const sansMedium = Platform.select({
-  ios: 'System',
-  android: 'sans-serif-medium',
-  default: 'System',
-});
+/**
+ * Typography font families:
+ * - Space Grotesk Bold: Branding & Headings
+ * - Space Grotesk SemiBold: Cards & Buttons
+ * - Inter Regular: Descriptions & Body Text
+ */
+export const fonts = {
+  headingBold: 'SpaceGrotesk_700Bold',
+  cardSemiBold: 'SpaceGrotesk_600SemiBold',
+  bodyRegular: 'Inter_400Regular',
+  bodyMedium: 'Inter_500Medium',
+} as const;
 
 /**
  * Strict Light-Theme Monochrome (Black & White) palette.
@@ -42,39 +42,38 @@ export const radius = { sm: 8, md: 12, lg: 16, xl: 22, pill: 999 } as const;
 
 export const typography = {
   display: {
-    fontFamily: sansMedium,
+    fontFamily: fonts.headingBold,
     fontSize: 28,
-    fontWeight: '700' as const,
     letterSpacing: -0.7,
   },
   title: {
-    fontFamily: sansMedium,
+    fontFamily: fonts.headingBold,
     fontSize: 20,
-    fontWeight: '700' as const,
     letterSpacing: -0.4,
   },
   heading: {
-    fontFamily: sansMedium,
+    fontFamily: fonts.cardSemiBold,
     fontSize: 16,
-    fontWeight: '600' as const,
     letterSpacing: -0.2,
   },
+  button: {
+    fontFamily: fonts.cardSemiBold,
+    fontSize: 14,
+    letterSpacing: -0.1,
+  },
   body: {
-    fontFamily: sansRegular,
+    fontFamily: fonts.bodyRegular,
     fontSize: 15,
-    fontWeight: '400' as const,
     lineHeight: 22,
   },
   caption: {
-    fontFamily: sansRegular,
+    fontFamily: fonts.bodyRegular,
     fontSize: 13,
-    fontWeight: '400' as const,
     lineHeight: 18,
   },
   micro: {
-    fontFamily: sansMedium,
+    fontFamily: fonts.cardSemiBold,
     fontSize: 11,
-    fontWeight: '600' as const,
     letterSpacing: 0.6,
   },
 };

@@ -57,5 +57,5 @@ export function ProgressRing({
 const styles = StyleSheet.create({
   wrap: { alignItems: 'center', justifyContent: 'center' },
   center: { position: 'absolute', alignItems: 'center', justifyContent: 'center' },
-  pct: { fontSize: 14, fontWeight: '700', color: colors.text },
+  pct: { fontSize: 14, fontFamily: 'SpaceGrotesk_700Bold', fontWeight: '700', color: colors.text },
 });

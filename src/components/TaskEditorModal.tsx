@@ -124,7 +124,7 @@ function TaskEditorForm({
                 style={[styles.pill, active && { backgroundColor: meta.soft, borderColor: meta.color }]}
               >
                 <Ionicons name={meta.icon as any} size={14} color={active ? meta.color : colors.textSecondary} />
-                <Text style={[styles.pillText, active && { color: meta.color, fontWeight: '600' }]}>{meta.label}</Text>
+                <Text style={[styles.pillText, active && { color: meta.color, fontFamily: 'SpaceGrotesk_600SemiBold', fontWeight: '600' }]}>{meta.label}</Text>
               </Pressable>
             );
           })}
@@ -209,7 +209,7 @@ const styles = StyleSheet.create({
   save: { ...typography.heading, color: colors.accent },
   saveDisabled: { color: colors.textTertiary },
   body: { padding: spacing.xl, gap: spacing.md },
-  label: { ...typography.caption, fontWeight: '600', color: colors.textSecondary, marginBottom: 4 },
+  label: { ...typography.caption, fontFamily: 'SpaceGrotesk_600SemiBold', fontWeight: '600', color: colors.textSecondary, marginBottom: 4 },
   input: {
     backgroundColor: colors.surface,
     borderWidth: 1,
@@ -235,7 +235,7 @@ const styles = StyleSheet.create({
   },
   pillActive: { backgroundColor: colors.accentSoft, borderColor: colors.accent },
   pillText: { fontSize: 13, color: colors.textSecondary },
-  pillTextActive: { color: colors.accent, fontWeight: '600' },
+  pillTextActive: { color: colors.accent, fontFamily: 'SpaceGrotesk_600SemiBold', fontWeight: '600' },
   twoCol: { flexDirection: 'row', gap: spacing.md },
   col: { flex: 1 },
   switchRow: {
@@ -248,6 +248,6 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     padding: spacing.md,
   },
-  switchTitle: { fontSize: 14, fontWeight: '600', color: colors.text },
+  switchTitle: { fontSize: 14, fontFamily: 'SpaceGrotesk_600SemiBold', fontWeight: '600', color: colors.text },
   switchSub: { fontSize: 12, color: colors.textSecondary, marginTop: 2 },
 });

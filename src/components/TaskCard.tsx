@@ -183,7 +183,7 @@ const styles = StyleSheet.create({
   },
   prioWrap: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   prioDot: { width: 6, height: 6, borderRadius: 3 },
-  prioText: { fontSize: 11, fontWeight: '600' },
+  prioText: { fontSize: 11, fontFamily: 'SpaceGrotesk_600SemiBold', fontWeight: '600' },
   notes: {
     ...typography.caption,
     color: colors.textSecondary,
@@ -211,11 +211,11 @@ const styles = StyleSheet.create({
   chipAccent: {
     backgroundColor: colors.accentSoft,
   },
-  chipText: { fontSize: 12, fontWeight: '500', color: colors.textSecondary },
-  chipTextAccent: { color: colors.accent, fontWeight: '600' },
+  chipText: { fontSize: 12, fontFamily: 'SpaceGrotesk_600SemiBold', fontWeight: '500', color: colors.textSecondary },
+  chipTextAccent: { color: colors.accent, fontFamily: 'SpaceGrotesk_600SemiBold', fontWeight: '600' },
   statusTag: {
     fontSize: 11,
-    fontWeight: '600',
+    fontFamily: 'SpaceGrotesk_600SemiBold', fontWeight: '600',
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: radius.pill,

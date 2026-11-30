@@ -1180,7 +1180,7 @@ const styles = StyleSheet.create({
   },
   subPillText: {
     fontSize: 13,
-    fontWeight: '600',
+    fontFamily: 'SpaceGrotesk_600SemiBold', fontWeight: '600',
     color: colors.textSecondary,
   },
   subPillTextActive: {
@@ -1250,12 +1250,12 @@ const styles = StyleSheet.create({
   },
   streakText: {
     fontSize: 10,
-    fontWeight: '700',
+    fontFamily: 'SpaceGrotesk_700Bold', fontWeight: '700',
     color: '#FFFFFF',
   },
   pipMessage: {
     fontSize: 13,
-    fontWeight: '500',
+    fontFamily: 'SpaceGrotesk_600SemiBold', fontWeight: '500',
     color: colors.text,
     lineHeight: 18,
   },
@@ -1290,7 +1290,7 @@ const styles = StyleSheet.create({
   },
   tagPillText: {
     fontSize: 11,
-    fontWeight: '600',
+    fontFamily: 'SpaceGrotesk_600SemiBold', fontWeight: '600',
     color: colors.text,
   },
   vitalityRow: {
@@ -1318,17 +1318,17 @@ const styles = StyleSheet.create({
   vitalityLabel: {
     flex: 1,
     fontSize: 12,
-    fontWeight: '600',
+    fontFamily: 'SpaceGrotesk_600SemiBold', fontWeight: '600',
     color: colors.textSecondary,
   },
   vitalityPct: {
     fontSize: 12,
-    fontWeight: '700',
+    fontFamily: 'SpaceGrotesk_700Bold', fontWeight: '700',
     color: colors.text,
   },
   vitalityVal: {
     fontSize: 14,
-    fontWeight: '700',
+    fontFamily: 'SpaceGrotesk_700Bold', fontWeight: '700',
     color: colors.text,
     paddingLeft: 14,
   },
@@ -1348,7 +1348,7 @@ const styles = StyleSheet.create({
   },
   linkText: {
     fontSize: 12,
-    fontWeight: '700',
+    fontFamily: 'SpaceGrotesk_700Bold', fontWeight: '700',
     color: colors.text,
   },
   segmentBarRow: {
@@ -1386,7 +1386,7 @@ const styles = StyleSheet.create({
   },
   primaryBtnText: {
     fontSize: 13.5,
-    fontWeight: '600',
+    fontFamily: 'SpaceGrotesk_600SemiBold', fontWeight: '600',
     color: '#FFFFFF',
   },
   macroStrip: {
@@ -1409,7 +1409,7 @@ const styles = StyleSheet.create({
   },
   macroVal: {
     fontSize: 13,
-    fontWeight: '700',
+    fontFamily: 'SpaceGrotesk_700Bold', fontWeight: '700',
     color: colors.text,
     marginTop: 2,
   },
@@ -1423,7 +1423,7 @@ const styles = StyleSheet.create({
   },
   hydrationLabel: {
     fontSize: 12,
-    fontWeight: '600',
+    fontFamily: 'SpaceGrotesk_600SemiBold', fontWeight: '600',
     color: colors.text,
   },
   hydrationValue: {
@@ -1442,7 +1442,7 @@ const styles = StyleSheet.create({
   },
   smallActionText: {
     fontSize: 12,
-    fontWeight: '600',
+    fontFamily: 'SpaceGrotesk_600SemiBold', fontWeight: '600',
     color: colors.text,
   },
   smallActionBtnDark: {
@@ -1453,7 +1453,7 @@ const styles = StyleSheet.create({
   },
   smallActionTextDark: {
     fontSize: 12,
-    fontWeight: '600',
+    fontFamily: 'SpaceGrotesk_600SemiBold', fontWeight: '600',
     color: '#FFFFFF',
   },
   twoColCards: {
@@ -1466,7 +1466,7 @@ const styles = StyleSheet.create({
   },
   badgeScore: {
     fontSize: 11,
-    fontWeight: '700',
+    fontFamily: 'SpaceGrotesk_700Bold', fontWeight: '700',
     color: colors.text,
     backgroundColor: colors.surfaceMuted,
     paddingHorizontal: 8,
@@ -1475,7 +1475,7 @@ const styles = StyleSheet.create({
   },
   halfCardVal: {
     fontSize: 20,
-    fontWeight: '700',
+    fontFamily: 'SpaceGrotesk_700Bold', fontWeight: '700',
     color: colors.text,
     marginTop: 2,
   },
@@ -1485,7 +1485,7 @@ const styles = StyleSheet.create({
   },
   halfCardFooter: {
     fontSize: 11.5,
-    fontWeight: '600',
+    fontFamily: 'SpaceGrotesk_600SemiBold', fontWeight: '600',
     color: colors.text,
     marginTop: 4,
   },
@@ -1514,7 +1514,7 @@ const styles = StyleSheet.create({
   },
   dayBubbleText: {
     fontSize: 11,
-    fontWeight: '700',
+    fontFamily: 'SpaceGrotesk_700Bold', fontWeight: '700',
     color: colors.text,
   },
   dayBubbleTextDone: {
@@ -1526,12 +1526,12 @@ const styles = StyleSheet.create({
   },
   chartLabel: {
     fontSize: 12,
-    fontWeight: '600',
+    fontFamily: 'SpaceGrotesk_600SemiBold', fontWeight: '600',
     color: colors.textSecondary,
   },
   trendHighlight: {
     fontSize: 12,
-    fontWeight: '700',
+    fontFamily: 'SpaceGrotesk_700Bold', fontWeight: '700',
     color: colors.text,
   },
   axisText: {
@@ -1578,7 +1578,7 @@ const styles = StyleSheet.create({
   },
   setExerciseTitle: {
     fontSize: 13.5,
-    fontWeight: '600',
+    fontFamily: 'SpaceGrotesk_600SemiBold', fontWeight: '600',
     color: colors.text,
   },
   setTextDone: {
@@ -1598,7 +1598,7 @@ const styles = StyleSheet.create({
   },
   setBadgeText: {
     fontSize: 11,
-    fontWeight: '600',
+    fontFamily: 'SpaceGrotesk_600SemiBold', fontWeight: '600',
     color: colors.text,
   },
   upcomingRow: {
@@ -1624,7 +1624,7 @@ const styles = StyleSheet.create({
   },
   budgetVal: {
     fontSize: 17,
-    fontWeight: '700',
+    fontFamily: 'SpaceGrotesk_700Bold', fontWeight: '700',
     color: colors.text,
   },
   budgetLbl: {
@@ -1634,7 +1634,7 @@ const styles = StyleSheet.create({
   },
   nutrientLbl: {
     fontSize: 13,
-    fontWeight: '600',
+    fontFamily: 'SpaceGrotesk_600SemiBold', fontWeight: '600',
     color: colors.text,
   },
   nutrientVal: {
@@ -1670,12 +1670,12 @@ const styles = StyleSheet.create({
   },
   mineralName: {
     fontSize: 12,
-    fontWeight: '600',
+    fontFamily: 'SpaceGrotesk_600SemiBold', fontWeight: '600',
     color: colors.text,
   },
   mineralPct: {
     fontSize: 11,
-    fontWeight: '700',
+    fontFamily: 'SpaceGrotesk_700Bold', fontWeight: '700',
     color: colors.text,
   },
   mineralVal: {
@@ -1714,7 +1714,7 @@ const styles = StyleSheet.create({
   },
   mealSlot: {
     fontSize: 11,
-    fontWeight: '600',
+    fontFamily: 'SpaceGrotesk_600SemiBold', fontWeight: '600',
     color: colors.textSecondary,
   },
   hypnoBar: {

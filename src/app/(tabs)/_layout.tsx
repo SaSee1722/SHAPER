@@ -260,7 +260,7 @@ const styles = StyleSheet.create({
   },
   keyLabel: {
     fontSize: 9.5,
-    fontWeight: '800',
+    fontFamily: 'SpaceGrotesk_700Bold', fontWeight: '800',
     letterSpacing: 0.7,
     color: '#2C3340',
   },

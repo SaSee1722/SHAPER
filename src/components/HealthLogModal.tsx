@@ -146,8 +146,8 @@ const styles = StyleSheet.create({
   },
   tabActive: { backgroundColor: colors.accentSoft, borderColor: colors.accent },
   tabText: { fontSize: 13, color: colors.textSecondary },
-  tabTextActive: { color: colors.accent, fontWeight: '600' },
-  label: { ...typography.caption, fontWeight: '600', color: colors.textSecondary },
+  tabTextActive: { color: colors.accent, fontFamily: 'SpaceGrotesk_600SemiBold', fontWeight: '600' },
+  label: { ...typography.caption, fontFamily: 'SpaceGrotesk_600SemiBold', fontWeight: '600', color: colors.textSecondary },
   input: {
     backgroundColor: colors.surface,
     borderWidth: 1,
@@ -167,5 +167,5 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
   },
-  presetText: { fontSize: 13, fontWeight: '500', color: colors.text },
+  presetText: { fontSize: 13, fontFamily: 'SpaceGrotesk_600SemiBold', fontWeight: '500', color: colors.text },
 });

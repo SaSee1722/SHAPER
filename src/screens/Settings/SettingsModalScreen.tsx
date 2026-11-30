@@ -264,7 +264,7 @@ const styles = StyleSheet.create({
   hintText: { fontSize: 11, color: colors.textTertiary, lineHeight: 16 },
   statusRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 2 },
   dot: { width: 8, height: 8, borderRadius: 4 },
-  statusText: { fontSize: 13, fontWeight: '500', color: colors.text },
+  statusText: { fontSize: 13, fontFamily: 'SpaceGrotesk_600SemiBold', fontWeight: '500', color: colors.text },
   input: {
     backgroundColor: colors.background,
     borderWidth: 1,
@@ -281,7 +281,7 @@ const styles = StyleSheet.create({
     paddingVertical: 11,
     alignItems: 'center',
   },
-  primaryBtnText: { fontSize: 14, fontWeight: '600', color: '#FFFFFF' },
+  primaryBtnText: { fontSize: 14, fontFamily: 'SpaceGrotesk_600SemiBold', fontWeight: '600', color: '#FFFFFF' },
   rowBtns: { flexDirection: 'row', gap: spacing.sm },
   secondaryBtn: {
     flex: 1,
@@ -294,5 +294,5 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     paddingHorizontal: spacing.md,
   },
-  secondaryBtnText: { fontSize: 13, fontWeight: '600', color: colors.text },
+  secondaryBtnText: { fontSize: 13, fontFamily: 'SpaceGrotesk_600SemiBold', fontWeight: '600', color: colors.text },
 });

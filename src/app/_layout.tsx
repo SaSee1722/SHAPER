@@ -1,3 +1,9 @@
+import { Inter_400Regular, Inter_500Medium } from '@expo-google-fonts/inter';
+import {
+  SpaceGrotesk_600SemiBold,
+  SpaceGrotesk_700Bold,
+} from '@expo-google-fonts/space-grotesk';
+import { useFonts } from 'expo-font';
 import * as Notifications from 'expo-notifications';
 import { Stack, router, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -5,13 +11,20 @@ import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, Platform, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ShaperMascot } from '@/components/ShaperMascot';
-import { colors, typography } from '@/constants/theme';
+import { colors, fonts, typography } from '@/constants/theme';
 import { useAppStore } from '@/store/useAppStore';
 
 export default function RootLayout() {
   const { initialized, welcomeSeen, initialize, setPendingAssistantPrompt } = useAppStore();
   const [splashDone, setSplashDone] = useState(false);
   const segments = useSegments();
+
+  const [fontsLoaded] = useFonts({
+    SpaceGrotesk_600SemiBold,
+    SpaceGrotesk_700Bold,
+    Inter_400Regular,
+    Inter_500Medium,
+  });
 
   useEffect(() => {
     void initialize();
@@ -21,14 +34,14 @@ export default function RootLayout() {
 
   // First launch -> Get Started pages; subsequent launches -> directly to Today.
   useEffect(() => {
-    if (!initialized || !splashDone) return;
+    if (!initialized || !splashDone || !fontsLoaded) return;
     const inWelcome = segments[0] === 'welcome';
     if (!welcomeSeen && !inWelcome) {
       router.replace('/welcome');
     } else if (welcomeSeen && inWelcome) {
       router.replace('/(tabs)');
     }
-  }, [initialized, splashDone, welcomeSeen, segments]);
+  }, [initialized, splashDone, fontsLoaded, welcomeSeen, segments]);
 
   // Handle tapping a local notification (e.g., evening daily review reminder).
   useEffect(() => {
@@ -49,7 +62,7 @@ export default function RootLayout() {
     return () => sub.remove();
   }, [setPendingAssistantPrompt]);
 
-  if (!initialized || !splashDone) {
+  if (!initialized || !splashDone || !fontsLoaded) {
     return (
       <SafeAreaProvider>
         <StatusBar style="dark" />
@@ -93,18 +106,20 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   splashLogoLetter: {
+    fontFamily: fonts.headingBold,
     color: '#FFFFFF',
     fontSize: 28,
-    fontWeight: '800',
   },
   splashTitle: {
     ...typography.display,
+    fontFamily: fonts.headingBold,
     fontSize: 28,
     color: colors.text,
     letterSpacing: 3,
   },
   splashTag: {
     ...typography.caption,
+    fontFamily: fonts.bodyRegular,
     color: colors.textSecondary,
   },
   splashLoader: {
