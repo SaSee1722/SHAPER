@@ -8,6 +8,7 @@ import { CATEGORIES, cardStyle, colors, radius, spacing, typography } from '@/co
 import { HealthLogModal } from '@/components/HealthLogModal';
 import { ProgressRing } from '@/components/ProgressRing';
 import { ScreenHeader } from '@/components/ScreenHeader';
+import { ShaperMascot } from '@/components/ShaperMascot';
 import { useAppStore } from '@/store/useAppStore';
 import type { HealthLogType } from '@/types';
 import { formatDuration } from '@/utils/date';
@@ -100,11 +101,35 @@ export function ReportsScreen() {
         </ScrollView>
 
         {!reports ? (
-          <View style={cardStyle}>
+          <View style={[cardStyle, styles.emptyCoachCard]}>
+            <ShaperMascot size={64} isThinking />
             <Text style={styles.muted}>No recorded data yet.</Text>
           </View>
         ) : (
           <>
+            {/* SHAPER Superhero AI Coach Insights Banner */}
+            <View style={[cardStyle, styles.coachCard]}>
+              <ShaperMascot
+                size={58}
+                celebrate={reports.overall.weeklyRate >= 75}
+                isThinking={section === 'education'}
+                workout={section === 'health'}
+                motivate={section === 'work' || section === 'habits'}
+                isSad={reports.overall.missedCount7d >= 4 && reports.overall.weeklyRate < 40}
+                isHappy={reports.overall.dailyRate >= 50}
+              />
+              <View style={styles.coachBody}>
+                <Text style={styles.coachBadge}>APEX · AI PROGRESS COACH</Text>
+                <Text style={styles.coachText}>
+                  {reports.overall.weeklyRate >= 75
+                    ? `Strong momentum! You completed ${reports.overall.weeklyRate}% of your 7-day plan.`
+                    : reports.overall.totalRecordedTasks > 0
+                      ? `7-day completion is at ${reports.overall.weeklyRate}%. Tap below for an AI breakdown.`
+                      : 'Complete your daily tasks or log health stats to unlock full progress trends.'}
+                </Text>
+              </View>
+            </View>
+
             {/* E. OVERALL PERFORMANCE */}
             {show('overall') ? (
               <View style={[cardStyle, styles.cardGap]}>
@@ -421,6 +446,25 @@ const styles = StyleSheet.create({
   tabText: { fontSize: 13, fontWeight: '500', color: colors.textSecondary },
   tabTextActive: { color: '#FFFFFF' },
   cardGap: { marginBottom: spacing.lg, gap: spacing.md },
+  emptyCoachCard: { alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.xl },
+  coachCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    marginBottom: spacing.lg,
+  },
+  coachBody: { flex: 1, gap: 3 },
+  coachBadge: {
+    ...typography.micro,
+    color: colors.textSecondary,
+    letterSpacing: 0.8,
+  },
+  coachText: {
+    ...typography.caption,
+    color: colors.text,
+    lineHeight: 18,
+    fontWeight: '500',
+  },
   sectionHeaderRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   secTitleRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   secTitle: { ...typography.title, fontSize: 17, color: colors.text },

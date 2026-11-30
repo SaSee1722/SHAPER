@@ -54,7 +54,7 @@ export default function RootLayout() {
       <SafeAreaProvider>
         <StatusBar style="dark" />
         <View style={styles.splash}>
-          <ShaperMascot size={74} mood="happy" interactive={false} />
+          <ShaperMascot size={96} animation="MOTIVATION" interactive={false} />
           <Text style={styles.splashTitle}>SHAPER</Text>
           <Text style={styles.splashTag}>Your daily life assistant</Text>
           <ActivityIndicator size="small" color={colors.text} style={styles.splashLoader} />
