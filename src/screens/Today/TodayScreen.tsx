@@ -107,16 +107,6 @@ export function TodayScreen() {
     router.push('/(tabs)/assistant');
   };
 
-  const handleStartOnboarding = () => {
-    setPendingAssistantPrompt({
-      mode: 'onboarding',
-      text: 'Start my personalized lifestyle setup.',
-      autoSend: true,
-      hidden: true,
-    });
-    router.push('/(tabs)/assistant');
-  };
-
   const handleStartReview = () => {
     setPendingAssistantPrompt({
       mode: 'review',
@@ -180,30 +170,6 @@ export function TodayScreen() {
         {error ? (
           <View style={styles.errorBanner}>
             <Text style={styles.errorText}>{error}</Text>
-          </View>
-        ) : null}
-
-        {/* Guided Onboarding Entry on Today (non-blocking) */}
-        {user && !user.onboardingCompleted ? (
-          <View style={[cardStyle, styles.setupCard]}>
-            <View style={styles.setupTop}>
-              <ShaperMascot size={50} mood="happy" />
-              <View style={{ flex: 1 }}>
-                <Text style={styles.setupTitle}>Set up your daily plan with AI</Text>
-                <Text style={styles.setupBody}>
-                  Tell SHAPER about your daily routine, sleep, study, or work in a quick chat to build your schedule.
-                </Text>
-              </View>
-            </View>
-            <Pressable
-              onPress={handleStartOnboarding}
-              style={({ pressed }) => [styles.setupBtn, pressed && { opacity: 0.8 }]}
-            >
-              <Text style={styles.setupBtnText}>
-                {user.onboardingPhase !== 'basic' ? 'Continue Setup Chat' : 'Start Setup Chat'}
-              </Text>
-              <Ionicons name="arrow-forward" size={15} color="#FFFFFF" />
-            </Pressable>
           </View>
         ) : null}
 
