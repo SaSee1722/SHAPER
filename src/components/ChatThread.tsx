@@ -31,6 +31,7 @@ import {
 } from '@/services/voice/livekitVoice';
 import type { ChatMessage, Proposal } from '@/types';
 import { ProposalCard } from './ProposalCard';
+import { ShaperMascot } from './ShaperMascot';
 
 interface ChatThreadProps {
   messages: ChatMessage[];
@@ -267,16 +268,34 @@ export function ChatThread({
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="interactive"
         onContentSizeChange={() => listRef.current?.scrollToEnd({ animated: true })}
+        ListEmptyComponent={
+          !sending ? (
+            <View style={styles.emptyChatHero}>
+              <ShaperMascot size={86} animation="GREETING" />
+              <Text style={styles.emptyChatTitle}>How can I shape your day?</Text>
+              <Text style={styles.emptyChatSub}>
+                Ask me to build your daily schedule, adjust a missed task, create a study roadmap, or log your health habits.
+              </Text>
+            </View>
+          ) : undefined
+        }
         renderItem={({ item }) => {
           const isUser = item.role === 'user';
           const proposalIds = Array.isArray(item.meta?.proposalIds) ? (item.meta?.proposalIds as string[]) : [];
           return (
             <View style={[styles.msgWrap, isUser ? styles.msgWrapUser : styles.msgWrapAssistant]}>
               {item.content ? (
-                <View style={[styles.bubble, isUser ? styles.bubbleUser : styles.bubbleAssistant]}>
-                  <Text style={[styles.bubbleText, isUser ? styles.bubbleTextUser : styles.bubbleTextAssistant]}>
-                    {item.content}
-                  </Text>
+                <View style={!isUser ? styles.assistantRow : undefined}>
+                  {!isUser ? (
+                    <View style={styles.assistantAvatarWrap}>
+                      <ShaperMascot size={32} isHappy interactive={false} />
+                    </View>
+                  ) : null}
+                  <View style={[styles.bubble, isUser ? styles.bubbleUser : styles.bubbleAssistant]}>
+                    <Text style={[styles.bubbleText, isUser ? styles.bubbleTextUser : styles.bubbleTextAssistant]}>
+                      {item.content}
+                    </Text>
+                  </View>
                 </View>
               ) : null}
               {proposalIds.map((pid) => {
@@ -304,9 +323,14 @@ export function ChatThread({
         ListFooterComponent={
           sending ? (
             <View style={[styles.msgWrap, styles.msgWrapAssistant]}>
-              <View style={[styles.bubble, styles.bubbleAssistant, styles.typingBubble]}>
-                <ActivityIndicator size="small" color={colors.textSecondary} />
-                <Text style={styles.typingText}>Thinking…</Text>
+              <View style={styles.assistantRow}>
+                <View style={styles.assistantAvatarWrap}>
+                  <ShaperMascot size={34} isThinking interactive={false} />
+                </View>
+                <View style={[styles.bubble, styles.bubbleAssistant, styles.typingBubble]}>
+                  <ActivityIndicator size="small" color={colors.textSecondary} />
+                  <Text style={styles.typingText}>Thinking…</Text>
+                </View>
               </View>
             </View>
           ) : errorText ? (
@@ -431,10 +455,33 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.md,
     gap: spacing.sm,
   },
-  msgWrap: { maxWidth: '86%', marginBottom: 4 },
+  msgWrap: { maxWidth: '88%', marginBottom: 4 },
   msgWrapUser: { alignSelf: 'flex-end', alignItems: 'flex-end' },
   msgWrapAssistant: { alignSelf: 'flex-start', alignItems: 'flex-start' },
+  assistantRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 6 },
+  assistantAvatarWrap: { marginBottom: 2 },
+  emptyChatHero: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: spacing.xxl,
+    paddingHorizontal: spacing.xl,
+    gap: spacing.xs + 2,
+  },
+  emptyChatTitle: {
+    ...typography.title,
+    fontSize: 18,
+    color: colors.text,
+    textAlign: 'center',
+    marginTop: spacing.xs,
+  },
+  emptyChatSub: {
+    ...typography.caption,
+    color: colors.textSecondary,
+    textAlign: 'center',
+    lineHeight: 19,
+  },
   bubble: {
+    flexShrink: 1,
     paddingHorizontal: spacing.md + 2,
     paddingVertical: spacing.sm + 3,
     borderRadius: radius.lg,

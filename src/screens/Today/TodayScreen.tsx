@@ -151,7 +151,8 @@ export function TodayScreen() {
     return (
       <SafeAreaView style={styles.safe} edges={['top']}>
         <View style={styles.center}>
-          <ActivityIndicator size="large" color={colors.accent} />
+          <ShaperMascot size={72} isThinking interactive={false} />
+          <ActivityIndicator size="small" color={colors.accent} />
           <Text style={styles.loadingText}>Preparing your day…</Text>
         </View>
       </SafeAreaView>
@@ -227,6 +228,13 @@ export function TodayScreen() {
                 </Text>
               ) : null}
             </View>
+            <ShaperMascot
+              size={58}
+              celebrate={stats.total > 0 && stats.pct === 100}
+              motivate={stats.pct >= 50 && stats.pct < 100}
+              isSad={missedTasks.length > 0 && stats.completed === 0}
+              isHappy={stats.completed > 0}
+            />
           </View>
 
           <View style={styles.quickActions}>

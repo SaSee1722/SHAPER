@@ -97,7 +97,7 @@ export function WelcomeScreen() {
       {/* Top Brand Header */}
       <View style={styles.topBar}>
         <View style={styles.brandRow}>
-          <ShaperMascot size={38} mood="happy" />
+          <ShaperMascot size={42} wave={index === 0} isHappy />
           <Text style={styles.brand}>SHAPER</Text>
         </View>
         {!isLast ? (
@@ -170,7 +170,13 @@ function SlidePreview({ slideIndex }: { slideIndex: number }) {
     return (
       <View style={styles.previewCard}>
         <View style={styles.previewHeader}>
-          <Text style={styles.previewLabel}>Today&apos;s Plan</Text>
+          <View style={styles.previewHeroRow}>
+            <ShaperMascot size={46} animation="MOTIVATION" interactive={false} />
+            <View>
+              <Text style={styles.previewLabel}>Today&apos;s Plan</Text>
+              <Text style={styles.previewMeta}>Guided by your AI companion</Text>
+            </View>
+          </View>
           <View style={styles.previewBadgeDark}>
             <Text style={styles.previewBadgeDarkText}>75% Done</Text>
           </View>
@@ -193,8 +199,13 @@ function SlidePreview({ slideIndex }: { slideIndex: number }) {
     return (
       <View style={styles.previewCard}>
         <View style={styles.previewHeader}>
-          <Text style={styles.previewLabel}>Weekly Summary</Text>
-          <Text style={styles.previewMeta}>Last 7 days</Text>
+          <View style={styles.previewHeroRow}>
+            <ShaperMascot size={46} animation="CELEBRATE" interactive={false} />
+            <View>
+              <Text style={styles.previewLabel}>Weekly Summary</Text>
+              <Text style={styles.previewMeta}>Last 7 days</Text>
+            </View>
+          </View>
         </View>
         <View style={styles.previewMetricRow}>
           <View style={styles.previewMetricBox}>
@@ -219,10 +230,13 @@ function SlidePreview({ slideIndex }: { slideIndex: number }) {
       <View style={styles.previewChatUser}>
         <Text style={styles.previewChatUserText}>I missed my Python lesson today.</Text>
       </View>
-      <View style={styles.previewChatAi}>
-        <Text style={styles.previewChatAiText}>
-          No problem. You have 45 minutes free tomorrow at 6:00 PM — want me to move it there?
-        </Text>
+      <View style={styles.previewChatAiRow}>
+        <ShaperMascot size={42} animation="GREETING" interactive={false} />
+        <View style={[styles.previewChatAi, { flex: 1 }]}>
+          <Text style={styles.previewChatAiText}>
+            No problem. You have 45 minutes free tomorrow at 6:00 PM — want me to move it there?
+          </Text>
+        </View>
       </View>
     </View>
   );
@@ -306,6 +320,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     marginBottom: 2,
+  },
+  previewHeroRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  previewChatAiRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    gap: 8,
   },
   previewLabel: {
     fontSize: 13,
