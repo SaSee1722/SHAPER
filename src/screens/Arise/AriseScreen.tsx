@@ -1188,7 +1188,7 @@ const styles = StyleSheet.create({
   },
   scroll: {
     paddingHorizontal: spacing.xl,
-    paddingBottom: 116,
+    paddingBottom: 32,
     gap: spacing.md + 2,
   },
   pipCard: {
