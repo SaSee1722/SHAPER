@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 740" width="840" height="1480">
+  <defs>
+    <linearGradient id="gCapeLining" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#077B94"/>
+      <stop offset="0.38" stop-color="#00B8D4"/>
+      <stop offset="1" stop-color="#00F2FE"/>
+    </linearGradient>
+    <linearGradient id="gCapeFold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#065E73"/>
+      <stop offset="1" stop-color="#00C4D8"/>
+    </linearGradient>
+    <linearGradient id="gCapeOuter" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2E3642"/>
+      <stop offset="1" stop-color="#1B2028"/>
+    </linearGradient>
+    <linearGradient id="gIris" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0B0E14"/>
+      <stop offset="0.55" stop-color="#1B222C"/>
+      <stop offset="1" stop-color="#3E4959"/>
+    </linearGradient>
+    <linearGradient id="gChest" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#475263"/>
+      <stop offset="1" stop-color="#282F3A"/>
+    </linearGradient>
+    <linearGradient id="gArmor" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#556173"/>
+      <stop offset="0.55" stop-color="#38404D"/>
+      <stop offset="1" stop-color="#252B35"/>
+    </linearGradient>
+    <linearGradient id="gBoot" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#586477"/>
+      <stop offset="0.45" stop-color="#3B4351"/>
+      <stop offset="1" stop-color="#222730"/>
+    </linearGradient>
+    <filter id="fGlow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="4.2"/>
+    </filter>
+    <clipPath id="cFace"><path d="M 136 140 C 135 104 166 88 210 88 C 254 88 285 104 284 140 C 283 176 278 200 263 213 C 248 226 229 232 210 232 C 191 232 172 226 157 213 C 142 200 137 176 136 140 Z"/></clipPath>
+  </defs>
+<g id="hair">
+<path d="M 136 164 C 126 146 119 126 121 108 C 108 108 98 103 93 94 C 103 95 112 94 119 90 C 104 88 94 80 92 69 C 102 73 114 73 123 69 C 109 65 100 57 101 45 C 114 53 130 53 144 47 C 136 40 134 32 138 25 C 150 33 166 33 184 28 C 204 22 226 21 245 27 C 240 21 238 18 242 19 C 260 23 276 35 284 50 C 296 48 308 52 314 60 C 306 60 300 61 295 64 C 310 69 318 79 321 92 C 315 90 310 90 305 92 C 314 100 320 110 323 117 C 315 117 309 116 304 114 C 303 132 296 150 284 164 C 283 140 280 118 271 102 C 258 92 238 92 214 98 C 204 94 196 100 194 110 C 193 118 195 126 198 135 C 182 126 173 108 179 90 C 168 104 154 114 139 116 C 136 130 136 146 136 164 Z" fill="#252A32" stroke="#080B11" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 196 98 C 202 80 222 74 248 82 C 260 86 268 94 271 102 C 254 92 234 92 214 98 Z" fill="#161A20"/>
+<path d="M 121 108 C 127 114 134 116 139 116 C 136 130 136 146 136 164 C 126 146 119 126 121 108 Z" fill="#161A20"/>
+<path d="M 156 46 C 186 29 230 27 260 46 C 234 41 194 43 164 58 Z" fill="#3C4452"/>
+<path d="M 116 66 C 136 56 166 52 194 58 C 168 62 140 70 122 82 Z" fill="#3C4452"/>
+<path d="M 181 106 C 180 86 196 70 220 72 C 202 78 190 92 192 114 Z" fill="#3C4452"/>
+<path d="M 278 64 C 294 68 305 78 310 92 C 296 82 284 76 270 74 Z" fill="#3C4452"/>
+<path d="M 179 90 C 184 72 204 62 228 68 C 246 72 256 84 256 96" fill="none" stroke="#080B11" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 194 110 C 194 90 212 78 232 84" fill="none" stroke="#080B11" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 139 116 C 152 100 166 80 182 70" fill="none" stroke="#080B11" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 119 90 C 136 86 154 78 170 66" fill="none" stroke="#080B11" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 144 47 C 170 42 204 42 234 52" fill="none" stroke="#080B11" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 270 56 C 280 68 282 84 276 100" fill="none" stroke="#080B11" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+</svg>

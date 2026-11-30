@@ -1,0 +1,801 @@
+[
+  {
+    "id": "b_root",
+    "parent": null,
+    "head": {
+      "x": 210,
+      "y": 720
+    },
+    "tail": {
+      "x": 210,
+      "y": 680
+    },
+    "length": 40.0,
+    "restAngleDeg": -90.0,
+    "rotationLimitsDeg": {
+      "min": -180,
+      "max": 180
+    },
+    "boundGroups": [
+      "shaper-mascot"
+    ],
+    "displayColor": "#FF2D95"
+  },
+  {
+    "id": "b_shadow",
+    "parent": "b_root",
+    "head": {
+      "x": 210,
+      "y": 720
+    },
+    "tail": {
+      "x": 260,
+      "y": 720
+    },
+    "length": 50.0,
+    "restAngleDeg": 0.0,
+    "rotationLimitsDeg": {
+      "min": 0,
+      "max": 0
+    },
+    "boundGroups": [
+      "ground-shadow"
+    ],
+    "displayColor": "#94A3B8"
+  },
+  {
+    "id": "b_hips",
+    "parent": "b_root",
+    "head": {
+      "x": 210,
+      "y": 412
+    },
+    "tail": {
+      "x": 210,
+      "y": 385
+    },
+    "length": 27.0,
+    "restAngleDeg": -90.0,
+    "rotationLimitsDeg": {
+      "min": -25,
+      "max": 25
+    },
+    "boundGroups": [
+      "belt"
+    ],
+    "displayColor": "#00FFA3"
+  },
+  {
+    "id": "b_spine",
+    "parent": "b_hips",
+    "head": {
+      "x": 210,
+      "y": 410
+    },
+    "tail": {
+      "x": 210,
+      "y": 330
+    },
+    "length": 80.0,
+    "restAngleDeg": -90.0,
+    "rotationLimitsDeg": {
+      "min": -20,
+      "max": 20
+    },
+    "boundGroups": [
+      "torso"
+    ],
+    "displayColor": "#00FFA3"
+  },
+  {
+    "id": "b_chest",
+    "parent": "b_spine",
+    "head": {
+      "x": 210,
+      "y": 330
+    },
+    "tail": {
+      "x": 210,
+      "y": 255
+    },
+    "length": 75.0,
+    "restAngleDeg": -90.0,
+    "rotationLimitsDeg": {
+      "min": -18,
+      "max": 18
+    },
+    "boundGroups": [
+      "chest-emblem"
+    ],
+    "displayColor": "#00F2FE"
+  },
+  {
+    "id": "b_neck",
+    "parent": "b_chest",
+    "head": {
+      "x": 210,
+      "y": 250
+    },
+    "tail": {
+      "x": 210,
+      "y": 230
+    },
+    "length": 20.0,
+    "restAngleDeg": -90.0,
+    "rotationLimitsDeg": {
+      "min": -15,
+      "max": 15
+    },
+    "boundGroups": [
+      "neck"
+    ],
+    "displayColor": "#00FFA3"
+  },
+  {
+    "id": "b_head",
+    "parent": "b_neck",
+    "head": {
+      "x": 210,
+      "y": 230
+    },
+    "tail": {
+      "x": 210,
+      "y": 110
+    },
+    "length": 120.0,
+    "restAngleDeg": -90.0,
+    "rotationLimitsDeg": {
+      "min": -35,
+      "max": 35
+    },
+    "boundGroups": [
+      "head-rig",
+      "face",
+      "cheeks",
+      "nose"
+    ],
+    "displayColor": "#00F2FE"
+  },
+  {
+    "id": "b_ear_L",
+    "parent": "b_head",
+    "head": {
+      "x": 138,
+      "y": 168
+    },
+    "tail": {
+      "x": 115,
+      "y": 168
+    },
+    "length": 23.0,
+    "restAngleDeg": 180.0,
+    "rotationLimitsDeg": {
+      "min": -12,
+      "max": 12
+    },
+    "boundGroups": [
+      "ear-left"
+    ],
+    "displayColor": "#F59E0B"
+  },
+  {
+    "id": "b_ear_R",
+    "parent": "b_head",
+    "head": {
+      "x": 282,
+      "y": 168
+    },
+    "tail": {
+      "x": 305,
+      "y": 168
+    },
+    "length": 23.0,
+    "restAngleDeg": 0.0,
+    "rotationLimitsDeg": {
+      "min": -12,
+      "max": 12
+    },
+    "boundGroups": [
+      "ear-right"
+    ],
+    "displayColor": "#F59E0B"
+  },
+  {
+    "id": "b_jaw_mouth",
+    "parent": "b_head",
+    "head": {
+      "x": 211,
+      "y": 198
+    },
+    "tail": {
+      "x": 211,
+      "y": 212
+    },
+    "length": 14.0,
+    "restAngleDeg": 90.0,
+    "rotationLimitsDeg": {
+      "min": -10,
+      "max": 10
+    },
+    "boundGroups": [
+      "mouth"
+    ],
+    "displayColor": "#FF2D95"
+  },
+  {
+    "id": "b_eye_ctrl",
+    "parent": "b_head",
+    "head": {
+      "x": 210,
+      "y": 160
+    },
+    "tail": {
+      "x": 210,
+      "y": 145
+    },
+    "length": 15.0,
+    "restAngleDeg": -90.0,
+    "rotationLimitsDeg": {
+      "min": -15,
+      "max": 15
+    },
+    "boundGroups": [
+      "eyes"
+    ],
+    "displayColor": "#A855F7"
+  },
+  {
+    "id": "b_eye_L",
+    "parent": "b_eye_ctrl",
+    "head": {
+      "x": 171,
+      "y": 160
+    },
+    "tail": {
+      "x": 171,
+      "y": 150
+    },
+    "length": 10.0,
+    "restAngleDeg": -90.0,
+    "rotationLimitsDeg": {
+      "min": -15,
+      "max": 15
+    },
+    "boundGroups": [
+      "eye-left",
+      "eye-left-iris",
+      "eye-left-upper-lid"
+    ],
+    "displayColor": "#A855F7"
+  },
+  {
+    "id": "b_eye_R",
+    "parent": "b_eye_ctrl",
+    "head": {
+      "x": 249,
+      "y": 160
+    },
+    "tail": {
+      "x": 249,
+      "y": 150
+    },
+    "length": 10.0,
+    "restAngleDeg": -90.0,
+    "rotationLimitsDeg": {
+      "min": -15,
+      "max": 15
+    },
+    "boundGroups": [
+      "eye-right",
+      "eye-right-iris",
+      "eye-right-upper-lid"
+    ],
+    "displayColor": "#A855F7"
+  },
+  {
+    "id": "b_brow_L",
+    "parent": "b_head",
+    "head": {
+      "x": 169,
+      "y": 136
+    },
+    "tail": {
+      "x": 148,
+      "y": 138
+    },
+    "length": 21.1,
+    "restAngleDeg": 174.56,
+    "rotationLimitsDeg": {
+      "min": -22,
+      "max": 22
+    },
+    "boundGroups": [
+      "brow-left"
+    ],
+    "displayColor": "#F59E0B"
+  },
+  {
+    "id": "b_brow_R",
+    "parent": "b_head",
+    "head": {
+      "x": 251,
+      "y": 136
+    },
+    "tail": {
+      "x": 272,
+      "y": 138
+    },
+    "length": 21.1,
+    "restAngleDeg": 5.44,
+    "rotationLimitsDeg": {
+      "min": -22,
+      "max": 22
+    },
+    "boundGroups": [
+      "brow-right"
+    ],
+    "displayColor": "#F59E0B"
+  },
+  {
+    "id": "b_hair_crown",
+    "parent": "b_head",
+    "head": {
+      "x": 210,
+      "y": 90
+    },
+    "tail": {
+      "x": 210,
+      "y": 30
+    },
+    "length": 60.0,
+    "restAngleDeg": -90.0,
+    "rotationLimitsDeg": {
+      "min": -14,
+      "max": 14
+    },
+    "boundGroups": [
+      "hair"
+    ],
+    "displayColor": "#38BDF8"
+  },
+  {
+    "id": "b_hair_lock",
+    "parent": "b_hair_crown",
+    "head": {
+      "x": 192,
+      "y": 86
+    },
+    "tail": {
+      "x": 196,
+      "y": 132
+    },
+    "length": 46.17,
+    "restAngleDeg": 85.03,
+    "rotationLimitsDeg": {
+      "min": -20,
+      "max": 20
+    },
+    "boundGroups": [
+      "hair"
+    ],
+    "displayColor": "#38BDF8"
+  },
+  {
+    "id": "b_clavicle_L",
+    "parent": "b_chest",
+    "head": {
+      "x": 175,
+      "y": 258
+    },
+    "tail": {
+      "x": 114,
+      "y": 274
+    },
+    "length": 63.06,
+    "restAngleDeg": 165.3,
+    "rotationLimitsDeg": {
+      "min": -20,
+      "max": 20
+    },
+    "boundGroups": [
+      "arm-left"
+    ],
+    "displayColor": "#00FFA3"
+  },
+  {
+    "id": "b_upper_arm_L",
+    "parent": "b_clavicle_L",
+    "head": {
+      "x": 114,
+      "y": 274
+    },
+    "tail": {
+      "x": 62,
+      "y": 355
+    },
+    "length": 96.25,
+    "restAngleDeg": 122.7,
+    "rotationLimitsDeg": {
+      "min": -135,
+      "max": 95
+    },
+    "boundGroups": [
+      "upper-arm-left"
+    ],
+    "displayColor": "#00F2FE"
+  },
+  {
+    "id": "b_forearm_L",
+    "parent": "b_upper_arm_L",
+    "head": {
+      "x": 62,
+      "y": 355
+    },
+    "tail": {
+      "x": 122,
+      "y": 398
+    },
+    "length": 73.82,
+    "restAngleDeg": 35.63,
+    "rotationLimitsDeg": {
+      "min": -140,
+      "max": 110
+    },
+    "boundGroups": [
+      "forearm-left"
+    ],
+    "displayColor": "#00F2FE"
+  },
+  {
+    "id": "b_hand_L",
+    "parent": "b_forearm_L",
+    "head": {
+      "x": 122,
+      "y": 398
+    },
+    "tail": {
+      "x": 144,
+      "y": 412
+    },
+    "length": 26.08,
+    "restAngleDeg": 32.47,
+    "rotationLimitsDeg": {
+      "min": -65,
+      "max": 65
+    },
+    "boundGroups": [
+      "hand-left"
+    ],
+    "displayColor": "#FF2D95"
+  },
+  {
+    "id": "b_clavicle_R",
+    "parent": "b_chest",
+    "head": {
+      "x": 245,
+      "y": 258
+    },
+    "tail": {
+      "x": 306,
+      "y": 274
+    },
+    "length": 63.06,
+    "restAngleDeg": 14.7,
+    "rotationLimitsDeg": {
+      "min": -20,
+      "max": 20
+    },
+    "boundGroups": [
+      "arm-right"
+    ],
+    "displayColor": "#00FFA3"
+  },
+  {
+    "id": "b_upper_arm_R",
+    "parent": "b_clavicle_R",
+    "head": {
+      "x": 306,
+      "y": 274
+    },
+    "tail": {
+      "x": 358,
+      "y": 355
+    },
+    "length": 96.25,
+    "restAngleDeg": 57.3,
+    "rotationLimitsDeg": {
+      "min": -95,
+      "max": 135
+    },
+    "boundGroups": [
+      "upper-arm-right"
+    ],
+    "displayColor": "#00F2FE"
+  },
+  {
+    "id": "b_forearm_R",
+    "parent": "b_upper_arm_R",
+    "head": {
+      "x": 358,
+      "y": 355
+    },
+    "tail": {
+      "x": 298,
+      "y": 398
+    },
+    "length": 73.82,
+    "restAngleDeg": 144.37,
+    "rotationLimitsDeg": {
+      "min": -110,
+      "max": 140
+    },
+    "boundGroups": [
+      "forearm-right"
+    ],
+    "displayColor": "#00F2FE"
+  },
+  {
+    "id": "b_hand_R",
+    "parent": "b_forearm_R",
+    "head": {
+      "x": 298,
+      "y": 398
+    },
+    "tail": {
+      "x": 276,
+      "y": 412
+    },
+    "length": 26.08,
+    "restAngleDeg": 147.53,
+    "rotationLimitsDeg": {
+      "min": -65,
+      "max": 65
+    },
+    "boundGroups": [
+      "hand-right"
+    ],
+    "displayColor": "#FF2D95"
+  },
+  {
+    "id": "b_thigh_L",
+    "parent": "b_hips",
+    "head": {
+      "x": 168,
+      "y": 418
+    },
+    "tail": {
+      "x": 138,
+      "y": 540
+    },
+    "length": 125.63,
+    "restAngleDeg": 103.82,
+    "rotationLimitsDeg": {
+      "min": -65,
+      "max": 65
+    },
+    "boundGroups": [
+      "leg-left"
+    ],
+    "displayColor": "#F59E0B"
+  },
+  {
+    "id": "b_shin_L",
+    "parent": "b_thigh_L",
+    "head": {
+      "x": 138,
+      "y": 540
+    },
+    "tail": {
+      "x": 132,
+      "y": 668
+    },
+    "length": 128.14,
+    "restAngleDeg": 92.68,
+    "rotationLimitsDeg": {
+      "min": -75,
+      "max": 45
+    },
+    "boundGroups": [
+      "boot-left"
+    ],
+    "displayColor": "#F59E0B"
+  },
+  {
+    "id": "b_foot_L",
+    "parent": "b_shin_L",
+    "head": {
+      "x": 132,
+      "y": 668
+    },
+    "tail": {
+      "x": 84,
+      "y": 708
+    },
+    "length": 62.48,
+    "restAngleDeg": 140.19,
+    "rotationLimitsDeg": {
+      "min": -40,
+      "max": 40
+    },
+    "boundGroups": [
+      "boot-left"
+    ],
+    "displayColor": "#FF2D95"
+  },
+  {
+    "id": "b_thigh_R",
+    "parent": "b_hips",
+    "head": {
+      "x": 252,
+      "y": 418
+    },
+    "tail": {
+      "x": 282,
+      "y": 540
+    },
+    "length": 125.63,
+    "restAngleDeg": 76.18,
+    "rotationLimitsDeg": {
+      "min": -65,
+      "max": 65
+    },
+    "boundGroups": [
+      "leg-right"
+    ],
+    "displayColor": "#F59E0B"
+  },
+  {
+    "id": "b_shin_R",
+    "parent": "b_thigh_R",
+    "head": {
+      "x": 282,
+      "y": 540
+    },
+    "tail": {
+      "x": 288,
+      "y": 668
+    },
+    "length": 128.14,
+    "restAngleDeg": 87.32,
+    "rotationLimitsDeg": {
+      "min": -45,
+      "max": 75
+    },
+    "boundGroups": [
+      "boot-right"
+    ],
+    "displayColor": "#F59E0B"
+  },
+  {
+    "id": "b_foot_R",
+    "parent": "b_shin_R",
+    "head": {
+      "x": 288,
+      "y": 668
+    },
+    "tail": {
+      "x": 336,
+      "y": 708
+    },
+    "length": 62.48,
+    "restAngleDeg": 39.81,
+    "rotationLimitsDeg": {
+      "min": -40,
+      "max": 40
+    },
+    "boundGroups": [
+      "boot-right"
+    ],
+    "displayColor": "#FF2D95"
+  },
+  {
+    "id": "b_cape_root",
+    "parent": "b_chest",
+    "head": {
+      "x": 210,
+      "y": 254
+    },
+    "tail": {
+      "x": 210,
+      "y": 310
+    },
+    "length": 56.0,
+    "restAngleDeg": 90.0,
+    "rotationLimitsDeg": {
+      "min": -18,
+      "max": 18
+    },
+    "boundGroups": [
+      "cape"
+    ],
+    "displayColor": "#A855F7"
+  },
+  {
+    "id": "b_cape_L1",
+    "parent": "b_cape_root",
+    "head": {
+      "x": 145,
+      "y": 258
+    },
+    "tail": {
+      "x": 98,
+      "y": 435
+    },
+    "length": 183.13,
+    "restAngleDeg": 104.87,
+    "rotationLimitsDeg": {
+      "min": -30,
+      "max": 30
+    },
+    "boundGroups": [
+      "cape-left"
+    ],
+    "displayColor": "#A855F7"
+  },
+  {
+    "id": "b_cape_L2",
+    "parent": "b_cape_L1",
+    "head": {
+      "x": 98,
+      "y": 435
+    },
+    "tail": {
+      "x": 62,
+      "y": 625
+    },
+    "length": 193.38,
+    "restAngleDeg": 100.73,
+    "rotationLimitsDeg": {
+      "min": -35,
+      "max": 35
+    },
+    "boundGroups": [
+      "cape-left"
+    ],
+    "displayColor": "#A855F7"
+  },
+  {
+    "id": "b_cape_R1",
+    "parent": "b_cape_root",
+    "head": {
+      "x": 275,
+      "y": 258
+    },
+    "tail": {
+      "x": 322,
+      "y": 435
+    },
+    "length": 183.13,
+    "restAngleDeg": 75.13,
+    "rotationLimitsDeg": {
+      "min": -30,
+      "max": 30
+    },
+    "boundGroups": [
+      "cape-right"
+    ],
+    "displayColor": "#A855F7"
+  },
+  {
+    "id": "b_cape_R2",
+    "parent": "b_cape_R1",
+    "head": {
+      "x": 322,
+      "y": 435
+    },
+    "tail": {
+      "x": 358,
+      "y": 625
+    },
+    "length": 193.38,
+    "restAngleDeg": 79.27,
+    "rotationLimitsDeg": {
+      "min": -35,
+      "max": 35
+    },
+    "boundGroups": [
+      "cape-right"
+    ],
+    "displayColor": "#A855F7"
+  }
+]

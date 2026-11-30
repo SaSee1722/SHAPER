@@ -302,7 +302,20 @@ export function AriseScreen() {
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
         {/* Animated Pip Companion Card */}
         <View style={styles.pipCard}>
-          <ShaperMascot size={54} mood={mascotMood} />
+          <ShaperMascot
+            size={56}
+            mood={mascotMood}
+            isSleeping={section === 'sleep' && sleepFocusActive}
+            isHappy={
+              (section === 'dashboard' && upperCompletedCount === upperSets.length) ||
+              (section === 'workouts' && circuitCompletedCount === circuitSets.length)
+            }
+            celebrate={
+              (section === 'dashboard' && upperCompletedCount === upperSets.length) ||
+              (section === 'workouts' && circuitCompletedCount === circuitSets.length)
+            }
+            workout={section === 'workouts' && circuitCompletedCount < circuitSets.length}
+          />
           <View style={styles.pipContent}>
             <View style={styles.pipHeaderRow}>
               <Text style={styles.pipName}>PIP · SHAPER COMPANION</Text>

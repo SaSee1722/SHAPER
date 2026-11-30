@@ -1,0 +1,1443 @@
+[
+  {
+    "id": "IDLE",
+    "index": 1,
+    "file": "01_idle.svg",
+    "title": "1. IDLE - Breathing, Blinking & Subtle Cape",
+    "durationMs": 2400,
+    "loop": true,
+    "easing": "easeInOutSine",
+    "solo": {
+      "mouth": "mouth-smile",
+      "eyeLeft": "eye-left-open",
+      "eyeRight": "eye-right-open",
+      "handLeft": "hand-left-fist",
+      "handRight": "hand-right-fist",
+      "lightning": false
+    },
+    "blink": {
+      "intervalMs": 3200,
+      "durationMs": 140,
+      "closedVariant": "closed-relaxed"
+    },
+    "keyframes": {
+      "0.0": {
+        "body": {
+          "ty": 0
+        },
+        "head-rig": {
+          "deg": 0,
+          "ty": 0
+        },
+        "cape-left": {
+          "deg": 0
+        },
+        "cape-right": {
+          "deg": 0
+        },
+        "upper-arm-left": {
+          "deg": 0
+        },
+        "upper-arm-right": {
+          "deg": 0
+        },
+        "eye-left-iris": {
+          "tx": 0,
+          "ty": 0
+        },
+        "eye-right-iris": {
+          "tx": 0,
+          "ty": 0
+        },
+        "ground-shadow": {
+          "sx": 1.0,
+          "sy": 1.0
+        }
+      },
+      "0.5": {
+        "body": {
+          "ty": -4.5
+        },
+        "head-rig": {
+          "deg": 1.8,
+          "ty": -5.0
+        },
+        "cape-left": {
+          "deg": 3.8
+        },
+        "cape-right": {
+          "deg": -3.8
+        },
+        "upper-arm-left": {
+          "deg": 2.5
+        },
+        "upper-arm-right": {
+          "deg": -2.5
+        },
+        "eye-left-iris": {
+          "tx": 1.8,
+          "ty": -0.5
+        },
+        "eye-right-iris": {
+          "tx": 1.8,
+          "ty": -0.5
+        },
+        "ground-shadow": {
+          "sx": 0.95,
+          "sy": 0.95
+        }
+      },
+      "1.0": {
+        "body": {
+          "ty": 0
+        },
+        "head-rig": {
+          "deg": 0,
+          "ty": 0
+        },
+        "cape-left": {
+          "deg": 0
+        },
+        "cape-right": {
+          "deg": 0
+        },
+        "upper-arm-left": {
+          "deg": 0
+        },
+        "upper-arm-right": {
+          "deg": 0
+        },
+        "eye-left-iris": {
+          "tx": 0,
+          "ty": 0
+        },
+        "eye-right-iris": {
+          "tx": 0,
+          "ty": 0
+        },
+        "ground-shadow": {
+          "sx": 1.0,
+          "sy": 1.0
+        }
+      }
+    },
+    "heroPose": {
+      "body": "translate(0 -4)",
+      "head-rig": "translate(0 -4.5) rotate(2 210 230)",
+      "cape-left": "rotate(3.8 145 258)",
+      "cape-right": "rotate(-3.8 275 258)",
+      "upper-arm-left": "rotate(2.5 114 274)",
+      "upper-arm-right": "rotate(-2.5 306 274)",
+      "eye-left-iris": "translate(1.8 -0.5)",
+      "eye-right-iris": "translate(1.8 -0.5)"
+    }
+  },
+  {
+    "id": "HAPPY",
+    "index": 2,
+    "file": "02_happy.svg",
+    "title": "2. HAPPY - Smiling & Waving",
+    "durationMs": 1100,
+    "loop": true,
+    "easing": "easeInOutSine",
+    "solo": {
+      "mouth": "mouth-open",
+      "eyeLeft": "eye-left-open",
+      "eyeRight": "eye-right-open",
+      "handLeft": "hand-left-fist",
+      "handRight": "hand-right-open",
+      "lightning": false
+    },
+    "keyframes": {
+      "0.0": {
+        "body": {
+          "ty": -2
+        },
+        "head-rig": {
+          "deg": 4,
+          "ty": -2
+        },
+        "brow-left": {
+          "deg": -5,
+          "ty": -3
+        },
+        "brow-right": {
+          "deg": 5,
+          "ty": -3
+        },
+        "upper-arm-right": {
+          "deg": -46
+        },
+        "forearm-right": {
+          "deg": -156
+        },
+        "hand-right": {
+          "deg": -18
+        },
+        "cape-right": {
+          "deg": -6
+        }
+      },
+      "0.5": {
+        "body": {
+          "ty": -6
+        },
+        "head-rig": {
+          "deg": 7,
+          "ty": -6
+        },
+        "brow-left": {
+          "deg": -7,
+          "ty": -4
+        },
+        "brow-right": {
+          "deg": 7,
+          "ty": -4
+        },
+        "upper-arm-right": {
+          "deg": -52
+        },
+        "forearm-right": {
+          "deg": -172
+        },
+        "hand-right": {
+          "deg": 12
+        },
+        "cape-right": {
+          "deg": -9
+        }
+      },
+      "1.0": {
+        "body": {
+          "ty": -2
+        },
+        "head-rig": {
+          "deg": 4,
+          "ty": -2
+        },
+        "brow-left": {
+          "deg": -5,
+          "ty": -3
+        },
+        "brow-right": {
+          "deg": 5,
+          "ty": -3
+        },
+        "upper-arm-right": {
+          "deg": -46
+        },
+        "forearm-right": {
+          "deg": -156
+        },
+        "hand-right": {
+          "deg": -18
+        },
+        "cape-right": {
+          "deg": -6
+        }
+      }
+    },
+    "heroPose": {
+      "body": "translate(0 -4)",
+      "head-rig": "translate(0 -4) rotate(6 210 230)",
+      "brow-left": "translate(0 -3.5) rotate(-6 169 136)",
+      "brow-right": "translate(0 -3.5) rotate(6 251 136)",
+      "upper-arm-right": "rotate(-48 306 274)",
+      "forearm-right": "rotate(-164 358 355)",
+      "hand-right": "rotate(-12 298 398)",
+      "cape-right": "rotate(-7 275 258)"
+    }
+  },
+  {
+    "id": "CELEBRATE",
+    "index": 3,
+    "file": "03_celebrate.svg",
+    "title": "3. CELEBRATE - Jumping + Electric Lightning",
+    "durationMs": 950,
+    "loop": true,
+    "easing": "easeOutCubic",
+    "solo": {
+      "mouth": "mouth-open",
+      "eyeLeft": "eye-left-closed-happy",
+      "eyeRight": "eye-right-closed-happy",
+      "handLeft": "hand-left-fist",
+      "handRight": "hand-right-fist",
+      "lightning": true
+    },
+    "keyframes": {
+      "0.0": {
+        "body": {
+          "ty": 6
+        },
+        "head-rig": {
+          "deg": 0,
+          "ty": 6
+        },
+        "cape": {
+          "ty": 5
+        },
+        "cape-left": {
+          "deg": 4
+        },
+        "cape-right": {
+          "deg": -4
+        },
+        "upper-arm-left": {
+          "deg": 20
+        },
+        "forearm-left": {
+          "deg": 90
+        },
+        "upper-arm-right": {
+          "deg": -20
+        },
+        "forearm-right": {
+          "deg": -90
+        },
+        "leg-left": {
+          "deg": 0,
+          "ty": 0
+        },
+        "boot-left": {
+          "deg": 0,
+          "tx": 0,
+          "ty": 0
+        },
+        "leg-right": {
+          "deg": 0,
+          "ty": 0
+        },
+        "boot-right": {
+          "deg": 0,
+          "tx": 0,
+          "ty": 0
+        },
+        "ground-shadow": {
+          "sx": 1.08,
+          "sy": 1.0
+        }
+      },
+      "0.5": {
+        "body": {
+          "ty": -24
+        },
+        "head-rig": {
+          "deg": 0,
+          "ty": -24
+        },
+        "cape": {
+          "ty": -22
+        },
+        "cape-left": {
+          "deg": 15
+        },
+        "cape-right": {
+          "deg": -15
+        },
+        "upper-arm-left": {
+          "deg": 68
+        },
+        "forearm-left": {
+          "deg": 145
+        },
+        "upper-arm-right": {
+          "deg": -68
+        },
+        "forearm-right": {
+          "deg": -145
+        },
+        "leg-left": {
+          "deg": 6,
+          "ty": -20
+        },
+        "boot-left": {
+          "deg": 4,
+          "tx": -10,
+          "ty": -18
+        },
+        "leg-right": {
+          "deg": -6,
+          "ty": -20
+        },
+        "boot-right": {
+          "deg": -4,
+          "tx": 10,
+          "ty": -18
+        },
+        "ground-shadow": {
+          "sx": 0.66,
+          "sy": 0.78
+        }
+      },
+      "1.0": {
+        "body": {
+          "ty": 6
+        },
+        "head-rig": {
+          "deg": 0,
+          "ty": 6
+        },
+        "cape": {
+          "ty": 5
+        },
+        "cape-left": {
+          "deg": 4
+        },
+        "cape-right": {
+          "deg": -4
+        },
+        "upper-arm-left": {
+          "deg": 20
+        },
+        "forearm-left": {
+          "deg": 90
+        },
+        "upper-arm-right": {
+          "deg": -20
+        },
+        "forearm-right": {
+          "deg": -90
+        },
+        "leg-left": {
+          "deg": 0,
+          "ty": 0
+        },
+        "boot-left": {
+          "deg": 0,
+          "tx": 0,
+          "ty": 0
+        },
+        "leg-right": {
+          "deg": 0,
+          "ty": 0
+        },
+        "boot-right": {
+          "deg": 0,
+          "tx": 0,
+          "ty": 0
+        },
+        "ground-shadow": {
+          "sx": 1.08,
+          "sy": 1.0
+        }
+      }
+    },
+    "heroPose": {
+      "body": "translate(0 -24)",
+      "head-rig": "translate(0 -24)",
+      "cape": "translate(0 -22)",
+      "cape-left": "rotate(15 145 258)",
+      "cape-right": "rotate(-15 275 258)",
+      "upper-arm-left": "rotate(68 114 274)",
+      "forearm-left": "rotate(145 62 355)",
+      "upper-arm-right": "rotate(-68 306 274)",
+      "forearm-right": "rotate(-145 358 355)",
+      "leg-left": "translate(0 -20) rotate(6 168 418)",
+      "boot-left": "translate(-10 -18) rotate(4 132 570)",
+      "leg-right": "translate(0 -20) rotate(-6 252 418)",
+      "boot-right": "translate(10 -18) rotate(-4 288 570)",
+      "ground-shadow": "translate(210 720) scale(0.66 0.78) translate(-210 -720)"
+    }
+  },
+  {
+    "id": "THINKING",
+    "index": 4,
+    "file": "04_thinking.svg",
+    "title": "4. THINKING - Hand on Chin & Upward Gaze",
+    "durationMs": 2200,
+    "loop": true,
+    "easing": "easeInOutSine",
+    "solo": {
+      "mouth": "mouth-neutral",
+      "eyeLeft": "eye-left-open",
+      "eyeRight": "eye-right-open",
+      "handLeft": "hand-left-fist",
+      "handRight": "hand-right-point",
+      "lightning": false
+    },
+    "keyframes": {
+      "0.0": {
+        "head-rig": {
+          "deg": -6,
+          "ty": 4
+        },
+        "brow-left": {
+          "deg": 8,
+          "ty": 2
+        },
+        "brow-right": {
+          "deg": 10,
+          "ty": -4
+        },
+        "eye-left-iris": {
+          "tx": -3.5,
+          "ty": -3.2
+        },
+        "eye-right-iris": {
+          "tx": -3.5,
+          "ty": -3.2
+        },
+        "eye-left-highlights": {
+          "tx": -2.0,
+          "ty": -1.8
+        },
+        "eye-right-highlights": {
+          "tx": -2.0,
+          "ty": -1.8
+        },
+        "upper-arm-right": {
+          "deg": 20,
+          "tx": -18,
+          "ty": -22
+        },
+        "forearm-right": {
+          "deg": 98
+        },
+        "hand-right": {
+          "deg": -18
+        }
+      },
+      "0.5": {
+        "head-rig": {
+          "deg": -8,
+          "ty": 2
+        },
+        "brow-left": {
+          "deg": 10,
+          "ty": 2
+        },
+        "brow-right": {
+          "deg": 12,
+          "ty": -5
+        },
+        "eye-left-iris": {
+          "tx": -4.2,
+          "ty": -3.6
+        },
+        "eye-right-iris": {
+          "tx": -4.2,
+          "ty": -3.6
+        },
+        "eye-left-highlights": {
+          "tx": -2.4,
+          "ty": -2.0
+        },
+        "eye-right-highlights": {
+          "tx": -2.4,
+          "ty": -2.0
+        },
+        "upper-arm-right": {
+          "deg": 22,
+          "tx": -18,
+          "ty": -24
+        },
+        "forearm-right": {
+          "deg": 102
+        },
+        "hand-right": {
+          "deg": -22
+        }
+      },
+      "1.0": {
+        "head-rig": {
+          "deg": -6,
+          "ty": 4
+        },
+        "brow-left": {
+          "deg": 8,
+          "ty": 2
+        },
+        "brow-right": {
+          "deg": 10,
+          "ty": -4
+        },
+        "eye-left-iris": {
+          "tx": -3.5,
+          "ty": -3.2
+        },
+        "eye-right-iris": {
+          "tx": -3.5,
+          "ty": -3.2
+        },
+        "eye-left-highlights": {
+          "tx": -2.0,
+          "ty": -1.8
+        },
+        "eye-right-highlights": {
+          "tx": -2.0,
+          "ty": -1.8
+        },
+        "upper-arm-right": {
+          "deg": 20,
+          "tx": -18,
+          "ty": -22
+        },
+        "forearm-right": {
+          "deg": 98
+        },
+        "hand-right": {
+          "deg": -18
+        }
+      }
+    },
+    "heroPose": {
+      "head-rig": "translate(0 3) rotate(-7 210 230)",
+      "brow-left": "translate(0 2) rotate(9 169 136)",
+      "brow-right": "translate(0 -4.5) rotate(11 251 136)",
+      "eye-left-iris": "translate(-3.8 -3.4)",
+      "eye-right-iris": "translate(-3.8 -3.4)",
+      "eye-left-highlights": "translate(-2.2 -1.9)",
+      "eye-right-highlights": "translate(-2.2 -1.9)",
+      "upper-arm-right": "translate(-18 -23) rotate(21 306 274)",
+      "forearm-right": "rotate(100 358 355)",
+      "hand-right": "rotate(-20 298 398)"
+    }
+  },
+  {
+    "id": "MOTIVATION",
+    "index": 5,
+    "file": "05_motivation.svg",
+    "title": "5. MOTIVATION - Confident Superhero Power Pose",
+    "durationMs": 1600,
+    "loop": true,
+    "easing": "easeInOutSine",
+    "solo": {
+      "mouth": "mouth-smirk",
+      "eyeLeft": "eye-left-open",
+      "eyeRight": "eye-right-open",
+      "handLeft": "hand-left-fist",
+      "handRight": "hand-right-fist",
+      "lightning": true
+    },
+    "keyframes": {
+      "0.0": {
+        "body": {
+          "ty": -3
+        },
+        "head-rig": {
+          "deg": -4,
+          "ty": -3
+        },
+        "brow-left": {
+          "deg": 5,
+          "ty": -2
+        },
+        "brow-right": {
+          "deg": -6,
+          "ty": -3
+        },
+        "upper-arm-right": {
+          "deg": -68
+        },
+        "forearm-right": {
+          "deg": -146
+        },
+        "cape-left": {
+          "deg": 11
+        },
+        "cape-right": {
+          "deg": -13
+        }
+      },
+      "0.5": {
+        "body": {
+          "ty": -7
+        },
+        "head-rig": {
+          "deg": -6,
+          "ty": -7
+        },
+        "brow-left": {
+          "deg": 6,
+          "ty": -3
+        },
+        "brow-right": {
+          "deg": -8,
+          "ty": -4
+        },
+        "upper-arm-right": {
+          "deg": -74
+        },
+        "forearm-right": {
+          "deg": -152
+        },
+        "cape-left": {
+          "deg": 15
+        },
+        "cape-right": {
+          "deg": -17
+        }
+      },
+      "1.0": {
+        "body": {
+          "ty": -3
+        },
+        "head-rig": {
+          "deg": -4,
+          "ty": -3
+        },
+        "brow-left": {
+          "deg": 5,
+          "ty": -2
+        },
+        "brow-right": {
+          "deg": -6,
+          "ty": -3
+        },
+        "upper-arm-right": {
+          "deg": -68
+        },
+        "forearm-right": {
+          "deg": -146
+        },
+        "cape-left": {
+          "deg": 11
+        },
+        "cape-right": {
+          "deg": -13
+        }
+      }
+    },
+    "heroPose": {
+      "body": "translate(0 -5)",
+      "head-rig": "translate(0 -5) rotate(-5 210 230)",
+      "brow-left": "translate(0 -2.5) rotate(6 169 136)",
+      "brow-right": "translate(0 -3.5) rotate(-7 251 136)",
+      "upper-arm-right": "rotate(-70 306 274)",
+      "forearm-right": "rotate(-148 358 355)",
+      "cape-left": "rotate(13 145 258)",
+      "cape-right": "rotate(-15 275 258)"
+    }
+  },
+  {
+    "id": "SAD",
+    "index": 6,
+    "file": "06_sad.svg",
+    "title": "6. SAD - Concerned Facial Expression",
+    "durationMs": 2600,
+    "loop": true,
+    "easing": "easeInOutSine",
+    "solo": {
+      "mouth": "mouth-sad",
+      "eyeLeft": "eye-left-open",
+      "eyeRight": "eye-right-open",
+      "handLeft": "hand-left-fist",
+      "handRight": "hand-right-open",
+      "lightning": false
+    },
+    "keyframes": {
+      "0.0": {
+        "body": {
+          "ty": 3
+        },
+        "head-rig": {
+          "deg": 8,
+          "ty": 4
+        },
+        "brow-left": {
+          "deg": -14,
+          "ty": -2
+        },
+        "brow-right": {
+          "deg": 14,
+          "ty": -2
+        },
+        "eye-left-iris": {
+          "tx": 0,
+          "ty": 2.5
+        },
+        "eye-right-iris": {
+          "tx": 0,
+          "ty": 2.5
+        },
+        "upper-arm-left": {
+          "deg": -8
+        },
+        "upper-arm-right": {
+          "deg": 8
+        },
+        "cape-left": {
+          "deg": -3
+        },
+        "cape-right": {
+          "deg": 3
+        }
+      },
+      "0.5": {
+        "body": {
+          "ty": 6
+        },
+        "head-rig": {
+          "deg": 11,
+          "ty": 7
+        },
+        "brow-left": {
+          "deg": -16,
+          "ty": -1
+        },
+        "brow-right": {
+          "deg": 16,
+          "ty": -1
+        },
+        "eye-left-iris": {
+          "tx": 0,
+          "ty": 3.2
+        },
+        "eye-right-iris": {
+          "tx": 0,
+          "ty": 3.2
+        },
+        "upper-arm-left": {
+          "deg": -11
+        },
+        "upper-arm-right": {
+          "deg": 11
+        },
+        "cape-left": {
+          "deg": -5
+        },
+        "cape-right": {
+          "deg": 5
+        }
+      },
+      "1.0": {
+        "body": {
+          "ty": 3
+        },
+        "head-rig": {
+          "deg": 8,
+          "ty": 4
+        },
+        "brow-left": {
+          "deg": -14,
+          "ty": -2
+        },
+        "brow-right": {
+          "deg": 14,
+          "ty": -2
+        },
+        "eye-left-iris": {
+          "tx": 0,
+          "ty": 2.5
+        },
+        "eye-right-iris": {
+          "tx": 0,
+          "ty": 2.5
+        },
+        "upper-arm-left": {
+          "deg": -8
+        },
+        "upper-arm-right": {
+          "deg": 8
+        },
+        "cape-left": {
+          "deg": -3
+        },
+        "cape-right": {
+          "deg": 3
+        }
+      }
+    },
+    "heroPose": {
+      "body": "translate(0 5)",
+      "head-rig": "translate(0 6) rotate(9.5 210 230)",
+      "brow-left": "translate(0 -2) rotate(-15 169 136)",
+      "brow-right": "translate(0 -2) rotate(15 251 136)",
+      "eye-left-iris": "translate(0 2.8)",
+      "eye-right-iris": "translate(0 2.8)",
+      "upper-arm-left": "rotate(-10 114 274)",
+      "upper-arm-right": "rotate(10 306 274)",
+      "cape-left": "rotate(-4 145 258)",
+      "cape-right": "rotate(4 275 258)"
+    }
+  },
+  {
+    "id": "SLEEPING",
+    "index": 7,
+    "file": "07_sleeping.svg",
+    "title": "7. SLEEPING - Closed Eyes & Gentle Breathing",
+    "durationMs": 3200,
+    "loop": true,
+    "easing": "easeInOutSine",
+    "solo": {
+      "mouth": "mouth-sleep",
+      "eyeLeft": "eye-left-closed-relaxed",
+      "eyeRight": "eye-right-closed-relaxed",
+      "handLeft": "hand-left-fist",
+      "handRight": "hand-right-fist",
+      "lightning": false
+    },
+    "keyframes": {
+      "0.0": {
+        "body": {
+          "ty": 2
+        },
+        "head-rig": {
+          "deg": 9,
+          "ty": 4
+        },
+        "brow-left": {
+          "deg": -5,
+          "ty": 2
+        },
+        "brow-right": {
+          "deg": 5,
+          "ty": 2
+        },
+        "upper-arm-left": {
+          "deg": -8
+        },
+        "upper-arm-right": {
+          "deg": 8
+        },
+        "cape-left": {
+          "deg": -2
+        },
+        "cape-right": {
+          "deg": 2
+        }
+      },
+      "0.5": {
+        "body": {
+          "ty": -2
+        },
+        "head-rig": {
+          "deg": 12,
+          "ty": 1
+        },
+        "brow-left": {
+          "deg": -5,
+          "ty": 1
+        },
+        "brow-right": {
+          "deg": 5,
+          "ty": 1
+        },
+        "upper-arm-left": {
+          "deg": -5
+        },
+        "upper-arm-right": {
+          "deg": 5
+        },
+        "cape-left": {
+          "deg": 2
+        },
+        "cape-right": {
+          "deg": -2
+        }
+      },
+      "1.0": {
+        "body": {
+          "ty": 2
+        },
+        "head-rig": {
+          "deg": 9,
+          "ty": 4
+        },
+        "brow-left": {
+          "deg": -5,
+          "ty": 2
+        },
+        "brow-right": {
+          "deg": 5,
+          "ty": 2
+        },
+        "upper-arm-left": {
+          "deg": -8
+        },
+        "upper-arm-right": {
+          "deg": 8
+        },
+        "cape-left": {
+          "deg": -2
+        },
+        "cape-right": {
+          "deg": 2
+        }
+      }
+    },
+    "heroPose": {
+      "body": "translate(0 2)",
+      "head-rig": "translate(0 4) rotate(11 210 230)",
+      "brow-left": "translate(0 2) rotate(-5 169 136)",
+      "brow-right": "translate(0 2) rotate(5 251 136)",
+      "upper-arm-left": "rotate(-7 114 274)",
+      "upper-arm-right": "rotate(7 306 274)",
+      "cape-left": "rotate(-2 145 258)",
+      "cape-right": "rotate(2 275 258)"
+    }
+  },
+  {
+    "id": "WORKOUT",
+    "index": 8,
+    "file": "08_workout.svg",
+    "title": "8. WORKOUT - Energetic Exercise Movement",
+    "durationMs": 860,
+    "loop": true,
+    "easing": "easeInOutQuad",
+    "solo": {
+      "mouth": "mouth-smirk",
+      "eyeLeft": "eye-left-open",
+      "eyeRight": "eye-right-open",
+      "handLeft": "hand-left-fist",
+      "handRight": "hand-right-fist",
+      "lightning": false
+    },
+    "keyframes": {
+      "0.0": {
+        "body": {
+          "ty": -2
+        },
+        "head-rig": {
+          "deg": 0,
+          "ty": -2
+        },
+        "cape": {
+          "ty": -2
+        },
+        "cape-left": {
+          "deg": 3
+        },
+        "cape-right": {
+          "deg": -3
+        },
+        "leg-left": {
+          "deg": 0,
+          "tx": 0,
+          "ty": 0
+        },
+        "leg-right": {
+          "deg": 0,
+          "tx": 0,
+          "ty": 0
+        },
+        "boot-left": {
+          "deg": 0,
+          "tx": 0,
+          "ty": 0
+        },
+        "boot-right": {
+          "deg": 0,
+          "tx": 0,
+          "ty": 0
+        },
+        "upper-arm-left": {
+          "deg": 12
+        },
+        "forearm-left": {
+          "deg": 60
+        },
+        "upper-arm-right": {
+          "deg": -12
+        },
+        "forearm-right": {
+          "deg": -60
+        },
+        "ground-shadow": {
+          "sx": 0.98,
+          "sy": 1.0
+        }
+      },
+      "0.5": {
+        "body": {
+          "ty": 16
+        },
+        "head-rig": {
+          "deg": -2,
+          "ty": 16
+        },
+        "cape": {
+          "ty": 14
+        },
+        "cape-left": {
+          "deg": 9
+        },
+        "cape-right": {
+          "deg": -9
+        },
+        "leg-left": {
+          "deg": 7,
+          "tx": -4,
+          "ty": 14
+        },
+        "leg-right": {
+          "deg": -7,
+          "tx": 4,
+          "ty": 14
+        },
+        "boot-left": {
+          "deg": -4,
+          "tx": -14,
+          "ty": 4
+        },
+        "boot-right": {
+          "deg": 4,
+          "tx": 14,
+          "ty": 4
+        },
+        "upper-arm-left": {
+          "deg": 36
+        },
+        "forearm-left": {
+          "deg": 168
+        },
+        "upper-arm-right": {
+          "deg": -36
+        },
+        "forearm-right": {
+          "deg": -168
+        },
+        "ground-shadow": {
+          "sx": 1.12,
+          "sy": 1.05
+        }
+      },
+      "1.0": {
+        "body": {
+          "ty": -2
+        },
+        "head-rig": {
+          "deg": 0,
+          "ty": -2
+        },
+        "cape": {
+          "ty": -2
+        },
+        "cape-left": {
+          "deg": 3
+        },
+        "cape-right": {
+          "deg": -3
+        },
+        "leg-left": {
+          "deg": 0,
+          "tx": 0,
+          "ty": 0
+        },
+        "leg-right": {
+          "deg": 0,
+          "tx": 0,
+          "ty": 0
+        },
+        "boot-left": {
+          "deg": 0,
+          "tx": 0,
+          "ty": 0
+        },
+        "boot-right": {
+          "deg": 0,
+          "tx": 0,
+          "ty": 0
+        },
+        "upper-arm-left": {
+          "deg": 12
+        },
+        "forearm-left": {
+          "deg": 60
+        },
+        "upper-arm-right": {
+          "deg": -12
+        },
+        "forearm-right": {
+          "deg": -60
+        },
+        "ground-shadow": {
+          "sx": 0.98,
+          "sy": 1.0
+        }
+      }
+    },
+    "heroPose": {
+      "body": "translate(0 16)",
+      "head-rig": "translate(0 16) rotate(-2 210 230)",
+      "brow-left": "translate(0 1) rotate(7 169 136)",
+      "brow-right": "translate(0 1) rotate(-7 251 136)",
+      "cape": "translate(0 14)",
+      "cape-left": "rotate(9 145 258)",
+      "cape-right": "rotate(-9 275 258)",
+      "leg-left": "translate(-4 14) rotate(7 168 418)",
+      "leg-right": "translate(4 14) rotate(-7 252 418)",
+      "boot-left": "translate(-14 4) rotate(-4 132 570)",
+      "boot-right": "translate(14 4) rotate(4 288 570)",
+      "upper-arm-left": "rotate(36 114 274)",
+      "forearm-left": "rotate(168 62 355)",
+      "upper-arm-right": "rotate(-36 306 274)",
+      "forearm-right": "rotate(-168 358 355)",
+      "ground-shadow": "translate(210 720) scale(1.12 1.05) translate(-210 -720)"
+    }
+  },
+  {
+    "id": "FLYING",
+    "index": 9,
+    "file": "09_flying.svg",
+    "title": "9. FLYING - Superhero Flight with Billowing Cape",
+    "durationMs": 1400,
+    "loop": true,
+    "easing": "easeInOutSine",
+    "solo": {
+      "mouth": "mouth-smirk",
+      "eyeLeft": "eye-left-open",
+      "eyeRight": "eye-right-open",
+      "handLeft": "hand-left-fist",
+      "handRight": "hand-right-point",
+      "lightning": false
+    },
+    "keyframes": {
+      "0.0": {
+        "shaper-mascot": {
+          "deg": 9,
+          "ty": -16
+        },
+        "head-rig": {
+          "deg": -8
+        },
+        "upper-arm-right": {
+          "deg": -62
+        },
+        "forearm-right": {
+          "deg": -146
+        },
+        "hand-right": {
+          "deg": 14
+        },
+        "cape-left": {
+          "deg": 14
+        },
+        "cape-right": {
+          "deg": -11
+        },
+        "leg-left": {
+          "deg": 6
+        },
+        "boot-left": {
+          "deg": 8,
+          "tx": -12
+        },
+        "leg-right": {
+          "deg": 10
+        },
+        "boot-right": {
+          "deg": 12,
+          "tx": -18
+        },
+        "ground-shadow": {
+          "sx": 0.58,
+          "sy": 0.72
+        }
+      },
+      "0.5": {
+        "shaper-mascot": {
+          "deg": 11,
+          "ty": -26
+        },
+        "head-rig": {
+          "deg": -10
+        },
+        "upper-arm-right": {
+          "deg": -66
+        },
+        "forearm-right": {
+          "deg": -150
+        },
+        "hand-right": {
+          "deg": 16
+        },
+        "cape-left": {
+          "deg": 20
+        },
+        "cape-right": {
+          "deg": -16
+        },
+        "leg-left": {
+          "deg": 8
+        },
+        "boot-left": {
+          "deg": 10,
+          "tx": -14
+        },
+        "leg-right": {
+          "deg": 12
+        },
+        "boot-right": {
+          "deg": 14,
+          "tx": -20
+        },
+        "ground-shadow": {
+          "sx": 0.48,
+          "sy": 0.62
+        }
+      },
+      "1.0": {
+        "shaper-mascot": {
+          "deg": 9,
+          "ty": -16
+        },
+        "head-rig": {
+          "deg": -8
+        },
+        "upper-arm-right": {
+          "deg": -62
+        },
+        "forearm-right": {
+          "deg": -146
+        },
+        "hand-right": {
+          "deg": 14
+        },
+        "cape-left": {
+          "deg": 14
+        },
+        "cape-right": {
+          "deg": -11
+        },
+        "leg-left": {
+          "deg": 6
+        },
+        "boot-left": {
+          "deg": 8,
+          "tx": -12
+        },
+        "leg-right": {
+          "deg": 10
+        },
+        "boot-right": {
+          "deg": 12,
+          "tx": -18
+        },
+        "ground-shadow": {
+          "sx": 0.58,
+          "sy": 0.72
+        }
+      }
+    },
+    "heroPose": {
+      "shaper-mascot": "translate(0 -20) rotate(10 210 410)",
+      "head-rig": "rotate(-9 210 230)",
+      "upper-arm-right": "rotate(-64 306 274)",
+      "forearm-right": "rotate(-148 358 355)",
+      "hand-right": "rotate(14 298 398)",
+      "cape-left": "rotate(17 145 258)",
+      "cape-right": "rotate(-14 275 258)",
+      "leg-left": "rotate(6 168 418)",
+      "boot-left": "translate(-12 0) rotate(8 132 570)",
+      "leg-right": "rotate(10 252 418)",
+      "boot-right": "translate(-18 0) rotate(12 288 570)"
+    }
+  },
+  {
+    "id": "GREETING",
+    "index": 10,
+    "file": "10_greeting.svg",
+    "title": "10. GREETING - Friendly Waving Animation",
+    "durationMs": 1050,
+    "loop": true,
+    "easing": "easeInOutSine",
+    "solo": {
+      "mouth": "mouth-open",
+      "eyeLeft": "eye-left-closed-happy",
+      "eyeRight": "eye-right-closed-happy",
+      "handLeft": "hand-left-open",
+      "handRight": "hand-right-fist",
+      "lightning": false
+    },
+    "keyframes": {
+      "0.0": {
+        "body": {
+          "ty": -2
+        },
+        "head-rig": {
+          "deg": -5,
+          "ty": -2
+        },
+        "brow-left": {
+          "deg": -6,
+          "ty": -3.5
+        },
+        "brow-right": {
+          "deg": 6,
+          "ty": -3.5
+        },
+        "upper-arm-left": {
+          "deg": 46
+        },
+        "forearm-left": {
+          "deg": 156
+        },
+        "hand-left": {
+          "deg": 18
+        },
+        "cape-left": {
+          "deg": 6
+        }
+      },
+      "0.5": {
+        "body": {
+          "ty": -6
+        },
+        "head-rig": {
+          "deg": -8,
+          "ty": -6
+        },
+        "brow-left": {
+          "deg": -8,
+          "ty": -4.5
+        },
+        "brow-right": {
+          "deg": 8,
+          "ty": -4.5
+        },
+        "upper-arm-left": {
+          "deg": 52
+        },
+        "forearm-left": {
+          "deg": 172
+        },
+        "hand-left": {
+          "deg": -12
+        },
+        "cape-left": {
+          "deg": 9
+        }
+      },
+      "1.0": {
+        "body": {
+          "ty": -2
+        },
+        "head-rig": {
+          "deg": -5,
+          "ty": -2
+        },
+        "brow-left": {
+          "deg": -6,
+          "ty": -3.5
+        },
+        "brow-right": {
+          "deg": 6,
+          "ty": -3.5
+        },
+        "upper-arm-left": {
+          "deg": 46
+        },
+        "forearm-left": {
+          "deg": 156
+        },
+        "hand-left": {
+          "deg": 18
+        },
+        "cape-left": {
+          "deg": 6
+        }
+      }
+    },
+    "heroPose": {
+      "body": "translate(0 -4)",
+      "head-rig": "translate(0 -4) rotate(-6 210 230)",
+      "brow-left": "translate(0 -4) rotate(-7 169 136)",
+      "brow-right": "translate(0 -4) rotate(7 251 136)",
+      "upper-arm-left": "rotate(48 114 274)",
+      "forearm-left": "rotate(164 62 355)",
+      "hand-left": "rotate(12 122 398)",
+      "cape-left": "rotate(7 145 258)"
+    }
+  }
+]

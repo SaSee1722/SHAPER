@@ -1,0 +1,209 @@
+{
+  "ikConstraints": [
+    {
+      "id": "ik_arm_left",
+      "type": "TwoBoneIK",
+      "parentBone": "b_upper_arm_L",
+      "childBone": "b_forearm_L",
+      "effectorBone": "b_hand_L",
+      "targetPosition": {
+        "x": 122,
+        "y": 398
+      },
+      "bendDirection": "counter_clockwise",
+      "mix": 1.0,
+      "purpose": "Drives left arm akimbo, workout curl, celebration pump, and flying pose"
+    },
+    {
+      "id": "ik_arm_right",
+      "type": "TwoBoneIK",
+      "parentBone": "b_upper_arm_R",
+      "childBone": "b_forearm_R",
+      "effectorBone": "b_hand_R",
+      "targetPosition": {
+        "x": 298,
+        "y": 398
+      },
+      "bendDirection": "clockwise",
+      "mix": 1.0,
+      "purpose": "Drives right arm wave, hand-on-chin thinking pose, and greeting gesture"
+    },
+    {
+      "id": "ik_leg_left",
+      "type": "TwoBoneIK",
+      "parentBone": "b_thigh_L",
+      "childBone": "b_shin_L",
+      "effectorBone": "b_foot_L",
+      "targetPosition": {
+        "x": 132,
+        "y": 668
+      },
+      "bendDirection": "counter_clockwise",
+      "mix": 1.0,
+      "purpose": "Keeps left boot planted during breathing/squats and drives jump/flight tuck"
+    },
+    {
+      "id": "ik_leg_right",
+      "type": "TwoBoneIK",
+      "parentBone": "b_thigh_R",
+      "childBone": "b_shin_R",
+      "effectorBone": "b_foot_R",
+      "targetPosition": {
+        "x": 288,
+        "y": 668
+      },
+      "bendDirection": "clockwise",
+      "mix": 1.0,
+      "purpose": "Keeps right boot planted during breathing/squats and drives jump/flight tuck"
+    }
+  ],
+  "transformConstraints": [
+    {
+      "id": "tc_eye_gaze_tracking",
+      "type": "TranslationConstraint",
+      "sourceControl": "ctrl_look_target",
+      "constrainedGroups": [
+        "eye-left-iris",
+        "eye-right-iris"
+      ],
+      "strength": 0.35,
+      "clampBox": {
+        "dxMax": 5.5,
+        "dyMax": 4.0
+      },
+      "purpose": "Moves both irises smoothly inside sclera bounds when look target moves"
+    },
+    {
+      "id": "tc_eye_highlight_parallax",
+      "type": "TranslationConstraint",
+      "sourceControl": "ctrl_look_target",
+      "constrainedGroups": [
+        "eye-left-highlights",
+        "eye-right-highlights"
+      ],
+      "strength": 0.22,
+      "clampBox": {
+        "dxMax": 3.5,
+        "dyMax": 2.5
+      },
+      "purpose": "Subtle specular catchlight lag for lifelike 2.5D eye depth"
+    },
+    {
+      "id": "tc_face_25d_parallax",
+      "type": "TranslationConstraint",
+      "sourceControl": "b_head",
+      "constrainedGroups": [
+        "eyes",
+        "eyebrows",
+        "nose",
+        "mouth",
+        "cheeks"
+      ],
+      "earOppositeGroups": [
+        "ear-left",
+        "ear-right"
+      ],
+      "strength": 0.18,
+      "purpose": "Shifts facial features slightly in direction of head turn while ears counter-shift"
+    },
+    {
+      "id": "tc_shadow_ground_tracking",
+      "type": "ScaleOpacityConstraint",
+      "sourceBone": "b_hips",
+      "constrainedGroup": "ground-shadow",
+      "scaleRange": [
+        0.58,
+        1.08
+      ],
+      "opacityRange": [
+        0.09,
+        0.26
+      ],
+      "purpose": "Shrinks ground shadow when character jumps/flies and widens during workout squat"
+    }
+  ],
+  "followThroughConstraints": [
+    {
+      "id": "ft_cape_billow",
+      "type": "SpringFollowRotation",
+      "driverBone": "b_spine",
+      "followerBones": [
+        "b_cape_L1",
+        "b_cape_L2",
+        "b_cape_R1",
+        "b_cape_R2"
+      ],
+      "damping": 0.72,
+      "phaseLagDeg": 38,
+      "purpose": "Secondary wave motion on cape halves during idle breathing, jumping, and flying"
+    },
+    {
+      "id": "ft_hair_inertia",
+      "type": "SpringFollowRotation",
+      "driverBone": "b_head",
+      "followerBones": [
+        "b_hair_crown",
+        "b_hair_lock"
+      ],
+      "damping": 0.8,
+      "phaseLagDeg": 24,
+      "purpose": "Soft secondary bounce on hair crown and forehead S-lock during head movement"
+    }
+  ],
+  "soloSwitchGroups": [
+    {
+      "id": "solo_mouth",
+      "parentGroup": "mouth",
+      "options": [
+        "mouth-smile",
+        "mouth-open",
+        "mouth-sad",
+        "mouth-neutral",
+        "mouth-smirk",
+        "mouth-o",
+        "mouth-sleep"
+      ],
+      "default": "mouth-smile"
+    },
+    {
+      "id": "solo_eye_left",
+      "parentGroup": "eye-left",
+      "options": [
+        "eye-left-open",
+        "eye-left-closed-happy",
+        "eye-left-closed-relaxed"
+      ],
+      "default": "eye-left-open"
+    },
+    {
+      "id": "solo_eye_right",
+      "parentGroup": "eye-right",
+      "options": [
+        "eye-right-open",
+        "eye-right-closed-happy",
+        "eye-right-closed-relaxed"
+      ],
+      "default": "eye-right-open"
+    },
+    {
+      "id": "solo_hand_left",
+      "parentGroup": "hand-left",
+      "options": [
+        "hand-left-fist",
+        "hand-left-open",
+        "hand-left-point"
+      ],
+      "default": "hand-left-fist"
+    },
+    {
+      "id": "solo_hand_right",
+      "parentGroup": "hand-right",
+      "options": [
+        "hand-right-fist",
+        "hand-right-open",
+        "hand-right-point"
+      ],
+      "default": "hand-right-fist"
+    }
+  ]
+}

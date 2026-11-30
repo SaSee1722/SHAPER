@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 740" width="840" height="1480">
+  <defs>
+    <linearGradient id="gCapeLining" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#077B94"/>
+      <stop offset="0.38" stop-color="#00B8D4"/>
+      <stop offset="1" stop-color="#00F2FE"/>
+    </linearGradient>
+    <linearGradient id="gCapeFold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#065E73"/>
+      <stop offset="1" stop-color="#00C4D8"/>
+    </linearGradient>
+    <linearGradient id="gCapeOuter" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2E3642"/>
+      <stop offset="1" stop-color="#1B2028"/>
+    </linearGradient>
+    <linearGradient id="gIris" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0B0E14"/>
+      <stop offset="0.55" stop-color="#1B222C"/>
+      <stop offset="1" stop-color="#3E4959"/>
+    </linearGradient>
+    <linearGradient id="gChest" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#475263"/>
+      <stop offset="1" stop-color="#282F3A"/>
+    </linearGradient>
+    <linearGradient id="gArmor" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#556173"/>
+      <stop offset="0.55" stop-color="#38404D"/>
+      <stop offset="1" stop-color="#252B35"/>
+    </linearGradient>
+    <linearGradient id="gBoot" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#586477"/>
+      <stop offset="0.45" stop-color="#3B4351"/>
+      <stop offset="1" stop-color="#222730"/>
+    </linearGradient>
+    <filter id="fGlow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="4.2"/>
+    </filter>
+    <clipPath id="cFace"><path d="M 136 140 C 135 104 166 88 210 88 C 254 88 285 104 284 140 C 283 176 278 200 263 213 C 248 226 229 232 210 232 C 191 232 172 226 157 213 C 142 200 137 176 136 140 Z"/></clipPath>
+  </defs>
+<g id="neck">
+<path d="M 128 252 C 134 234 156 226 178 226 L 184 252 Z" fill="#272D37" stroke="#080B11" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 292 252 C 286 234 264 226 242 226 L 236 252 Z" fill="#272D37" stroke="#080B11" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 142 233 L 152 250 M 156 229 L 166 250" fill="none" stroke="#080B11" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 278 233 L 268 250 M 264 229 L 254 250" fill="none" stroke="#080B11" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 174 220 L 246 220 L 250 256 L 170 256 Z" fill="#171C24" stroke="#080B11" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 194 222 L 226 222 L 222 256 L 198 256 Z" fill="#272D37" stroke="#080B11" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 176 225 L 192 238 L 197 256" fill="none" stroke="#00F2FE" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" opacity="0.5" filter="url(#fGlow)"/>
+<path d="M 244 225 L 228 238 L 223 256" fill="none" stroke="#00F2FE" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" opacity="0.5" filter="url(#fGlow)"/>
+<path d="M 176 225 L 192 238 L 197 256" fill="none" stroke="#00F2FE" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 244 225 L 228 238 L 223 256" fill="none" stroke="#00F2FE" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+</svg>

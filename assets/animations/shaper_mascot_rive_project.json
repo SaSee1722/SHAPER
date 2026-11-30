@@ -1,0 +1,238 @@
+{
+  "project": {
+    "name": "SHAPER_MASCOT",
+    "version": "1.0.0",
+    "targetExportPath": "assets/animations/shaper_mascot.riv",
+    "note": "No fake .riv binary is generated. Import shaper_mascot_rig.svg into Rive Editor using RIVE_EDITOR_COMPLETION_GUIDE.md to export assets/animations/shaper_mascot.riv."
+  },
+  "artboard": {
+    "name": "SHAPER_MASCOT",
+    "width": 420,
+    "height": 740,
+    "origin": { "x": 210, "y": 720 },
+    "background": "transparent",
+    "sourceVectorRig": "assets/mascot/shaper_mascot_rig.svg",
+    "sourceVectorPartsDir": "assets/mascot/parts",
+    "sourceSkeletonBones": "assets/mascot/rig/skeleton_bones.json",
+    "sourceConstraints": "assets/mascot/rig/constraints.json",
+    "sourceAnimationClips": "assets/mascot/animations/animation_clips.json"
+  },
+  "stateMachine": {
+    "name": "SHAPER_MASCOT_STATE_MACHINE",
+    "defaultState": "IDLE",
+    "layers": [
+      {
+        "name": "MainBodyLayer",
+        "entryState": "IDLE",
+        "states": [
+          "IDLE",
+          "HAPPY",
+          "CELEBRATE",
+          "THINKING",
+          "MOTIVATION",
+          "SAD",
+          "SLEEPING",
+          "WORKOUT",
+          "FLYING",
+          "GREETING"
+        ]
+      },
+      {
+        "name": "AutoBlinkAdditiveLayer",
+        "entryState": "BLINK_LOOP",
+        "description": "Triggers a 140ms eyelid close every 3200ms whenever isSleeping is false and not in CELEBRATE/GREETING happy-squint states."
+      }
+    ],
+    "inputs": [
+      {
+        "name": "celebrate",
+        "type": "Trigger",
+        "description": "Fires one-shot CELEBRATE jump animation with electric cyan lightning bolts, then transitions back to active boolean state or IDLE."
+      },
+      {
+        "name": "wave",
+        "type": "Trigger",
+        "description": "Fires friendly GREETING / HAPPY waving animation, then returns to IDLE."
+      },
+      {
+        "name": "motivate",
+        "type": "Trigger",
+        "description": "Fires confident MOTIVATION superhero power pose with lightning aura, then returns to IDLE."
+      },
+      {
+        "name": "workout",
+        "type": "Trigger",
+        "description": "Fires energetic WORKOUT squat and bicep curl cycle, then returns to IDLE."
+      },
+      {
+        "name": "isSleeping",
+        "type": "Boolean",
+        "defaultValue": false,
+        "priority": 1,
+        "targetState": "SLEEPING",
+        "description": "Holds character in SLEEPING state (closed relaxed eyes, slow breathing) while true."
+      },
+      {
+        "name": "isThinking",
+        "type": "Boolean",
+        "defaultValue": false,
+        "priority": 2,
+        "targetState": "THINKING",
+        "description": "Holds character in THINKING state (hand on chin, upward eye gaze) while true."
+      },
+      {
+        "name": "isSad",
+        "type": "Boolean",
+        "defaultValue": false,
+        "priority": 3,
+        "targetState": "SAD",
+        "description": "Holds character in SAD / concerned facial expression state while true."
+      },
+      {
+        "name": "isHappy",
+        "type": "Boolean",
+        "defaultValue": false,
+        "priority": 4,
+        "targetState": "HAPPY",
+        "description": "Holds character in HAPPY smiling & waving state while true."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "Entry",
+        "to": "IDLE",
+        "durationMs": 0,
+        "easing": "linear",
+        "conditions": []
+      },
+      {
+        "from": "AnyState",
+        "to": "CELEBRATE",
+        "durationMs": 160,
+        "easing": "easeOutCubic",
+        "conditions": [{ "input": "celebrate", "op": "triggered" }]
+      },
+      {
+        "from": "CELEBRATE",
+        "to": "IDLE",
+        "durationMs": 220,
+        "exitTimePercent": 100,
+        "easing": "easeInOutSine",
+        "conditions": []
+      },
+      {
+        "from": "AnyState",
+        "to": "GREETING",
+        "durationMs": 180,
+        "easing": "easeOutQuad",
+        "conditions": [{ "input": "wave", "op": "triggered" }]
+      },
+      {
+        "from": "GREETING",
+        "to": "IDLE",
+        "durationMs": 220,
+        "exitTimePercent": 100,
+        "easing": "easeInOutSine",
+        "conditions": []
+      },
+      {
+        "from": "AnyState",
+        "to": "MOTIVATION",
+        "durationMs": 180,
+        "easing": "easeOutCubic",
+        "conditions": [{ "input": "motivate", "op": "triggered" }]
+      },
+      {
+        "from": "MOTIVATION",
+        "to": "IDLE",
+        "durationMs": 240,
+        "exitTimePercent": 100,
+        "easing": "easeInOutSine",
+        "conditions": []
+      },
+      {
+        "from": "AnyState",
+        "to": "WORKOUT",
+        "durationMs": 160,
+        "easing": "easeInOutQuad",
+        "conditions": [{ "input": "workout", "op": "triggered" }]
+      },
+      {
+        "from": "WORKOUT",
+        "to": "IDLE",
+        "durationMs": 220,
+        "exitTimePercent": 100,
+        "easing": "easeInOutSine",
+        "conditions": []
+      },
+      {
+        "from": "IDLE",
+        "to": "SLEEPING",
+        "durationMs": 320,
+        "easing": "easeInOutSine",
+        "conditions": [{ "input": "isSleeping", "op": "equals", "value": true }]
+      },
+      {
+        "from": "SLEEPING",
+        "to": "IDLE",
+        "durationMs": 280,
+        "easing": "easeInOutSine",
+        "conditions": [{ "input": "isSleeping", "op": "equals", "value": false }]
+      },
+      {
+        "from": "IDLE",
+        "to": "THINKING",
+        "durationMs": 220,
+        "easing": "easeInOutSine",
+        "conditions": [
+          { "input": "isSleeping", "op": "equals", "value": false },
+          { "input": "isThinking", "op": "equals", "value": true }
+        ]
+      },
+      {
+        "from": "THINKING",
+        "to": "IDLE",
+        "durationMs": 220,
+        "easing": "easeInOutSine",
+        "conditions": [{ "input": "isThinking", "op": "equals", "value": false }]
+      },
+      {
+        "from": "IDLE",
+        "to": "SAD",
+        "durationMs": 260,
+        "easing": "easeInOutSine",
+        "conditions": [
+          { "input": "isSleeping", "op": "equals", "value": false },
+          { "input": "isThinking", "op": "equals", "value": false },
+          { "input": "isSad", "op": "equals", "value": true }
+        ]
+      },
+      {
+        "from": "SAD",
+        "to": "IDLE",
+        "durationMs": 240,
+        "easing": "easeInOutSine",
+        "conditions": [{ "input": "isSad", "op": "equals", "value": false }]
+      },
+      {
+        "from": "IDLE",
+        "to": "HAPPY",
+        "durationMs": 200,
+        "easing": "easeInOutSine",
+        "conditions": [
+          { "input": "isSleeping", "op": "equals", "value": false },
+          { "input": "isThinking", "op": "equals", "value": false },
+          { "input": "isSad", "op": "equals", "value": false },
+          { "input": "isHappy", "op": "equals", "value": true }
+        ]
+      },
+      {
+        "from": "HAPPY",
+        "to": "IDLE",
+        "durationMs": 220,
+        "easing": "easeInOutSine",
+        "conditions": [{ "input": "isHappy", "op": "equals", "value": false }]
+      }
+    ]
+  }
+}

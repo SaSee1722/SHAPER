@@ -1,0 +1,286 @@
+{
+  "cape-left": {
+    "x": 145,
+    "y": 258
+  },
+  "cape-right": {
+    "x": 275,
+    "y": 258
+  },
+  "cape": {
+    "x": 210,
+    "y": 254
+  },
+  "leg-left": {
+    "x": 168,
+    "y": 418
+  },
+  "leg-right": {
+    "x": 252,
+    "y": 418
+  },
+  "legs": {
+    "x": 210,
+    "y": 418
+  },
+  "boot-left": {
+    "x": 132,
+    "y": 570
+  },
+  "boot-right": {
+    "x": 288,
+    "y": 570
+  },
+  "boots": {
+    "x": 210,
+    "y": 570
+  },
+  "neck": {
+    "x": 210,
+    "y": 250
+  },
+  "torso": {
+    "x": 210,
+    "y": 410
+  },
+  "chest-emblem": {
+    "x": 210,
+    "y": 294
+  },
+  "belt": {
+    "x": 210,
+    "y": 408
+  },
+  "hand-left-fist": {
+    "x": 122,
+    "y": 398
+  },
+  "hand-left-open": {
+    "x": 122,
+    "y": 398
+  },
+  "hand-left-point": {
+    "x": 122,
+    "y": 398
+  },
+  "hand-left": {
+    "x": 122,
+    "y": 398
+  },
+  "forearm-left": {
+    "x": 62,
+    "y": 355
+  },
+  "upper-arm-left": {
+    "x": 114,
+    "y": 274
+  },
+  "arm-left": {
+    "x": 114,
+    "y": 274
+  },
+  "hand-right-fist": {
+    "x": 298,
+    "y": 398
+  },
+  "hand-right-open": {
+    "x": 298,
+    "y": 398
+  },
+  "hand-right-point": {
+    "x": 298,
+    "y": 398
+  },
+  "hand-right": {
+    "x": 298,
+    "y": 398
+  },
+  "forearm-right": {
+    "x": 358,
+    "y": 355
+  },
+  "upper-arm-right": {
+    "x": 306,
+    "y": 274
+  },
+  "arm-right": {
+    "x": 306,
+    "y": 274
+  },
+  "body": {
+    "x": 210,
+    "y": 412
+  },
+  "ear-left": {
+    "x": 138,
+    "y": 168
+  },
+  "ear-right": {
+    "x": 282,
+    "y": 168
+  },
+  "face": {
+    "x": 210,
+    "y": 230
+  },
+  "cheeks": {
+    "x": 210,
+    "y": 184
+  },
+  "nose": {
+    "x": 210,
+    "y": 180
+  },
+  "mouth-smile": {
+    "x": 211,
+    "y": 198
+  },
+  "mouth-open": {
+    "x": 211,
+    "y": 198
+  },
+  "mouth-sad": {
+    "x": 211,
+    "y": 200
+  },
+  "mouth-neutral": {
+    "x": 211,
+    "y": 200
+  },
+  "mouth-smirk": {
+    "x": 211,
+    "y": 198
+  },
+  "mouth-o": {
+    "x": 211,
+    "y": 201
+  },
+  "mouth-sleep": {
+    "x": 211,
+    "y": 201
+  },
+  "mouth": {
+    "x": 211,
+    "y": 198
+  },
+  "eye-left-sclera": {
+    "x": 171,
+    "y": 160
+  },
+  "eye-left-iris": {
+    "x": 171,
+    "y": 160
+  },
+  "eye-left-highlights": {
+    "x": 171,
+    "y": 160
+  },
+  "eye-left-upper-lid": {
+    "x": 171,
+    "y": 157
+  },
+  "eye-left-open": {
+    "x": 171,
+    "y": 160
+  },
+  "eye-left-closed-happy": {
+    "x": 171,
+    "y": 160
+  },
+  "eye-left-closed-relaxed": {
+    "x": 171,
+    "y": 160
+  },
+  "eye-left": {
+    "x": 171,
+    "y": 160
+  },
+  "eye-right-sclera": {
+    "x": 249,
+    "y": 160
+  },
+  "eye-right-iris": {
+    "x": 249,
+    "y": 160
+  },
+  "eye-right-highlights": {
+    "x": 249,
+    "y": 160
+  },
+  "eye-right-upper-lid": {
+    "x": 249,
+    "y": 157
+  },
+  "eye-right-open": {
+    "x": 249,
+    "y": 160
+  },
+  "eye-right-closed-happy": {
+    "x": 249,
+    "y": 160
+  },
+  "eye-right-closed-relaxed": {
+    "x": 249,
+    "y": 160
+  },
+  "eye-right": {
+    "x": 249,
+    "y": 160
+  },
+  "eyes": {
+    "x": 210,
+    "y": 160
+  },
+  "brow-left": {
+    "x": 169,
+    "y": 136
+  },
+  "brow-right": {
+    "x": 251,
+    "y": 136
+  },
+  "eyebrows": {
+    "x": 210,
+    "y": 136
+  },
+  "hair": {
+    "x": 210,
+    "y": 90
+  },
+  "head-rig": {
+    "x": 210,
+    "y": 230
+  },
+  "bolt-1": {
+    "x": 60,
+    "y": 170
+  },
+  "bolt-2": {
+    "x": 365,
+    "y": 166
+  },
+  "bolt-3": {
+    "x": 36,
+    "y": 318
+  },
+  "bolt-4": {
+    "x": 384,
+    "y": 312
+  },
+  "bolt-5": {
+    "x": 90,
+    "y": 82
+  },
+  "fx-lightning": {
+    "x": 210,
+    "y": 240
+  },
+  "ground-shadow": {
+    "x": 210,
+    "y": 720
+  },
+  "shaper-mascot": {
+    "x": 210,
+    "y": 720
+  }
+}
