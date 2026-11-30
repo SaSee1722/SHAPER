@@ -13,7 +13,6 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { cardStyle, colors, radius, spacing, typography } from '@/constants/theme';
-import { ShaperMascot } from '@/components/ShaperMascot';
 import { getBackendUrl, setBackendUrl } from '@/services/ai/config';
 import { exportBackupToFile, importBackupFromPicker } from '@/services/backup/backupService';
 import {
@@ -202,18 +201,10 @@ export function SettingsModalScreen() {
 
         {/* Profile & Onboarding */}
         <View style={[cardStyle, styles.card]}>
-          <View style={styles.profileRow}>
-            <ShaperMascot
-              size={54}
-              animation={user?.onboardingCompleted ? 'MOTIVATION' : 'GREETING'}
-            />
-            <View style={{ flex: 1, gap: 2 }}>
-              <Text style={styles.sectionTitle}>Personal Profile</Text>
-              <Text style={styles.caption}>
-                Name: {user?.name || 'Not set'} · Wake {user?.wakeTime || '—'} · Sleep {user?.sleepTime || '—'}
-              </Text>
-            </View>
-          </View>
+          <Text style={styles.sectionTitle}>Personal Profile</Text>
+          <Text style={styles.caption}>
+            Name: {user?.name || 'Not set'} · Wake {user?.wakeTime || '—'} · Sleep {user?.sleepTime || '—'}
+          </Text>
           <Pressable onPress={handleUpdateProfileWithAi} style={styles.secondaryBtn}>
             <Ionicons name="chatbubble-ellipses-outline" size={16} color={colors.text} />
             <Text style={styles.secondaryBtnText}>Update Onboarding Profile with AI</Text>
@@ -258,7 +249,6 @@ const styles = StyleSheet.create({
   done: { ...typography.heading, color: colors.accent },
   scroll: { padding: spacing.xl, gap: spacing.lg },
   card: { gap: spacing.sm + 2 },
-  profileRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   sectionTitle: { ...typography.heading, color: colors.text },
   caption: { ...typography.caption, color: colors.textSecondary, lineHeight: 18 },
   hintText: { fontSize: 11, color: colors.textTertiary, lineHeight: 16 },
