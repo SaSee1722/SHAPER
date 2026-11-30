@@ -13,255 +13,140 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import {
+  CATEGORIES,
+  CATEGORY_ORDER,
+  colors,
+  fonts,
+  radius,
+  spacing,
+  typography,
+} from '@/constants/theme';
 import { HealthLogModal } from '@/components/HealthLogModal';
 import { ProposalCard } from '@/components/ProposalCard';
 import { ShaperMascot } from '@/components/ShaperMascot';
 import { TaskEditorModal } from '@/components/TaskEditorModal';
-import { CATEGORIES, CATEGORY_ORDER, colors, fonts, radius, spacing, typography } from '@/constants/theme';
 import { useAppStore } from '@/store/useAppStore';
-import type { Category, HealthLogType, ISODate, Task, TaskStatus } from '@/types';
-import { addDays, addMinutes, formatDuration, nowHHMM, parseISODate, toMinutes, today } from '@/utils/date';
+import type { Category, HHMM, HealthLogType, ISODate, Task, TaskStatus } from '@/types';
+import {
+  addDays,
+  addMinutes,
+  formatDuration,
+  nowHHMM,
+  parseISODate,
+  toMinutes,
+  today,
+} from '@/utils/date';
 
-// Curated palette inspired directly by the Structured habit timeline design
-const TIMELINE_PALETTE = {
-  coral: '#EB9486',
-  steelBlue: '#6384A6',
-  deepNavy: '#2B4C6F',
-  plumBerry: '#8C4A67',
-  sageGreen: '#8CB86E',
-  goldenAmber: '#F5B81C',
-} as const;
-
-interface QuickHabitBubble {
-  id: string;
-  title: string;
-  color: string;
-  icon: keyof typeof Ionicons.glyphMap;
-  actionType?: 'toggle' | 'review' | 'water' | 'ai_plan';
-}
-
-const DEFAULT_HABIT_BUBBLES: QuickHabitBubble[] = [
-  {
-    id: 'habit-call-mum',
-    title: 'Call Mum',
-    color: TIMELINE_PALETTE.sageGreen,
-    icon: 'call',
-    actionType: 'toggle',
-  },
-  {
-    id: 'habit-structure-tomorrow',
-    title: 'Structure\nTomorrow',
-    color: TIMELINE_PALETTE.coral,
-    icon: 'checkmark-circle-outline',
-    actionType: 'ai_plan',
-  },
-  {
-    id: 'habit-book-vacation',
-    title: 'Book\nVacation',
-    color: TIMELINE_PALETTE.goldenAmber,
-    icon: 'sunny',
-    actionType: 'toggle',
-  },
-  {
-    id: 'habit-hydrate',
-    title: 'Hydrate\n+250ml',
-    color: TIMELINE_PALETTE.steelBlue,
-    icon: 'water',
-    actionType: 'water',
-  },
-  {
-    id: 'habit-daily-review',
-    title: 'Daily\nReview',
-    color: TIMELINE_PALETTE.deepNavy,
-    icon: 'moon',
-    actionType: 'review',
-  },
+const SHORT_WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const DAY_MINI_ICONS: (keyof typeof Ionicons.glyphMap)[][] = [
+  ['alarm-outline', 'barbell-outline', 'restaurant-outline'],
+  ['moon-outline', 'water-outline', 'book-outline', 'moon-outline'],
+  ['moon-outline', 'code-slash-outline', 'walk-outline', 'moon-outline'],
+  ['sunny-outline', 'body-outline', 'water-outline', 'cafe-outline'],
+  ['alarm-outline', 'briefcase-outline', 'bicycle-outline'],
+  ['sunny-outline', 'fitness-outline', 'leaf-outline'],
+  ['book-outline', 'heart-outline', 'moon-outline'],
 ];
 
-interface TimelineDisplayItem {
-  id: string;
-  title: string;
-  startTime: string;
-  endTime: string;
-  durationMin: number;
-  color: string;
-  icon: keyof typeof Ionicons.glyphMap;
-  status: TaskStatus;
-  category: Category;
-  activeRemainingLabel?: string;
-   activeMidTime?: string;
-  isDemo?: boolean;
-  rawTask?: Task;
+const MINI_SHADES = ['#0A0A0A', '#2E2E2E', '#525252', '#737373'];
+
+function getSmartTaskIcon(task: Task): keyof typeof Ionicons.glyphMap {
+  const t = task.title.toLowerCase();
+  if (t.includes('wake') || t.includes('rise') || t.includes('morning') || t.includes('alarm')) {
+    return 'alarm-outline';
+  }
+  if (t.includes('yoga') || t.includes('stretch') || t.includes('mobility')) {
+    return 'body-outline';
+  }
+  if (t.includes('workout') || t.includes('gym') || t.includes('lift') || t.includes('train') || t.includes('hiit')) {
+    return 'barbell-outline';
+  }
+  if (t.includes('shower') || t.includes('bath') || t.includes('wash')) {
+    return 'water-outline';
+  }
+  if (t.includes('coffee') || t.includes('tea') || t.includes('cafe')) {
+    return 'cafe-outline';
+  }
+  if (t.includes('breakfast') || t.includes('lunch') || t.includes('dinner') || t.includes('meal') || t.includes('eat')) {
+    return 'restaurant-outline';
+  }
+  if (t.includes('bike') || t.includes('cycle') || t.includes('commute')) {
+    return 'bicycle-outline';
+  }
+  if (t.includes('run') || t.includes('walk') || t.includes('steps') || t.includes('jog')) {
+    return 'walk-outline';
+  }
+  if (t.includes('call') || t.includes('phone') || t.includes('mum') || t.includes('family')) {
+    return 'call-outline';
+  }
+  if (t.includes('study') || t.includes('read') || t.includes('learn') || t.includes('course') || t.includes('book')) {
+    return 'book-outline';
+  }
+  if (t.includes('code') || t.includes('dev') || t.includes('build') || t.includes('python')) {
+    return 'code-slash-outline';
+  }
+  if (t.includes('sleep') || t.includes('bed') || t.includes('night') || t.includes('wind')) {
+    return 'moon-outline';
+  }
+  switch (task.category) {
+    case 'health':
+      return 'fitness-outline';
+    case 'education':
+      return 'book-outline';
+    case 'work':
+      return 'briefcase-outline';
+    case 'habits':
+      return 'repeat-outline';
+    case 'goals':
+    default:
+      return 'flag-outline';
+  }
 }
 
-const STARTER_TIMELINE_ITEMS: TimelineDisplayItem[] = [
-  {
-    id: 'demo-rise-and-shine',
-    title: 'Rise and Shine',
-    startTime: '08:30',
-    endTime: '08:45',
-    durationMin: 15,
-    color: TIMELINE_PALETTE.coral,
-    icon: 'alarm-outline',
-    status: 'pending',
-    category: 'habits',
-    isDemo: true,
-  },
-  {
-    id: 'demo-yoga-workout',
-    title: 'Yoga Workout',
-    startTime: '09:00',
-    endTime: '10:00',
-    durationMin: 60,
-    color: TIMELINE_PALETTE.steelBlue,
-    icon: 'body-outline',
-    status: 'pending',
-    category: 'health',
-    activeRemainingLabel: '19m remaining',
-    activeMidTime: '09:41',
-    isDemo: true,
-  },
-  {
-    id: 'demo-take-a-shower',
-    title: 'Take a Shower',
-    startTime: '10:00',
-    endTime: '10:15',
-    durationMin: 15,
-    color: TIMELINE_PALETTE.deepNavy,
-    icon: 'water-outline',
-    status: 'pending',
-    category: 'habits',
-    isDemo: true,
-  },
-  {
-    id: 'demo-have-a-coffee',
-    title: 'Have a Coffee',
-    startTime: '10:15',
-    endTime: '10:30',
-    durationMin: 15,
-    color: TIMELINE_PALETTE.plumBerry,
-    icon: 'cafe-outline',
-    status: 'pending',
-    category: 'habits',
-    isDemo: true,
-  },
-  {
-    id: 'demo-bike-to-office',
-    title: 'Bike to Office',
-    startTime: '10:30',
-    endTime: '11:00',
-    durationMin: 30,
-    color: TIMELINE_PALETTE.sageGreen,
-    icon: 'bicycle-outline',
-    status: 'pending',
-    category: 'work',
-    isDemo: true,
-  },
-];
-
-const WEEK_MINI_DOTS: { color: string; icon: keyof typeof Ionicons.glyphMap }[][] = [
-  [
-    { color: TIMELINE_PALETTE.sageGreen, icon: 'leaf' },
-    { color: TIMELINE_PALETTE.coral, icon: 'walk' },
-    { color: TIMELINE_PALETTE.coral, icon: 'alarm' },
-    { color: TIMELINE_PALETTE.steelBlue, icon: 'restaurant' },
-  ],
-  [
-    { color: TIMELINE_PALETTE.steelBlue, icon: 'moon' },
-    { color: TIMELINE_PALETTE.steelBlue, icon: 'water' },
-    { color: TIMELINE_PALETTE.steelBlue, icon: 'barbell' },
-    { color: TIMELINE_PALETTE.deepNavy, icon: 'moon' },
-  ],
-  [
-    { color: TIMELINE_PALETTE.steelBlue, icon: 'moon' },
-    { color: TIMELINE_PALETTE.steelBlue, icon: 'water' },
-    { color: TIMELINE_PALETTE.steelBlue, icon: 'book' },
-    { color: TIMELINE_PALETTE.steelBlue, icon: 'moon' },
-  ],
-  [
-    { color: TIMELINE_PALETTE.goldenAmber, icon: 'sunny' },
-    { color: TIMELINE_PALETTE.coral, icon: 'alarm' },
-    { color: TIMELINE_PALETTE.steelBlue, icon: 'body' },
-    { color: TIMELINE_PALETTE.deepNavy, icon: 'water' },
-    { color: TIMELINE_PALETTE.plumBerry, icon: 'cafe' },
-  ],
-  [
-    { color: TIMELINE_PALETTE.coral, icon: 'alarm' },
-    { color: TIMELINE_PALETTE.coral, icon: 'book' },
-    { color: TIMELINE_PALETTE.coral, icon: 'heart' },
-    { color: TIMELINE_PALETTE.sageGreen, icon: 'bicycle' },
-  ],
-  [
-    { color: TIMELINE_PALETTE.coral, icon: 'alarm' },
-    { color: TIMELINE_PALETTE.coral, icon: 'walk' },
-    { color: TIMELINE_PALETTE.coral, icon: 'sunny' },
-    { color: TIMELINE_PALETTE.sageGreen, icon: 'leaf' },
-  ],
-  [
-    { color: TIMELINE_PALETTE.sageGreen, icon: 'leaf' },
-    { color: TIMELINE_PALETTE.coral, icon: 'heart' },
-    { color: TIMELINE_PALETTE.coral, icon: 'sunny' },
-    { color: TIMELINE_PALETTE.steelBlue, icon: 'moon' },
-  ],
-];
-
-function resolveVisualStyleForTask(task: Task, idx: number): {
-  color: string;
-  icon: keyof typeof Ionicons.glyphMap;
-} {
-  const lower = task.title.toLowerCase();
-  if (lower.includes('wake') || lower.includes('rise') || lower.includes('morning') || lower.includes('alarm')) {
-    return { color: TIMELINE_PALETTE.coral, icon: 'alarm-outline' };
-  }
-  if (
-    lower.includes('yoga') ||
-    lower.includes('workout') ||
-    lower.includes('gym') ||
-    lower.includes('run') ||
-    lower.includes('exercise')
-  ) {
-    return { color: TIMELINE_PALETTE.steelBlue, icon: 'body-outline' };
-  }
-  if (lower.includes('shower') || lower.includes('bath') || lower.includes('wash') || lower.includes('water')) {
-    return { color: TIMELINE_PALETTE.deepNavy, icon: 'water-outline' };
-  }
-  if (
-    lower.includes('coffee') ||
-    lower.includes('tea') ||
-    lower.includes('breakfast') ||
-    lower.includes('lunch') ||
-    lower.includes('dinner') ||
-    lower.includes('meal')
-  ) {
-    return { color: TIMELINE_PALETTE.plumBerry, icon: 'cafe-outline' };
-  }
-  if (lower.includes('bike') || lower.includes('commute') || lower.includes('walk') || lower.includes('office')) {
-    return { color: TIMELINE_PALETTE.sageGreen, icon: 'bicycle-outline' };
-  }
-  if (task.category === 'health') return { color: TIMELINE_PALETTE.steelBlue, icon: 'fitness-outline' };
-  if (task.category === 'education') return { color: TIMELINE_PALETTE.deepNavy, icon: 'book-outline' };
-  if (task.category === 'work') return { color: TIMELINE_PALETTE.sageGreen, icon: 'briefcase-outline' };
-  if (task.category === 'goals') return { color: TIMELINE_PALETTE.goldenAmber, icon: 'flag-outline' };
-
-  const fallbackColors = [
-    TIMELINE_PALETTE.coral,
-    TIMELINE_PALETTE.steelBlue,
-    TIMELINE_PALETTE.deepNavy,
-    TIMELINE_PALETTE.plumBerry,
-    TIMELINE_PALETTE.sageGreen,
-    TIMELINE_PALETTE.goldenAmber,
-  ];
-  return {
-    color: fallbackColors[idx % fallbackColors.length],
-    icon: 'checkmark-circle-outline',
-  };
+function getCapsuleHeight(durationMin: number): number {
+  if (durationMin <= 20) return 48;
+  if (durationMin <= 35) return 72;
+  if (durationMin <= 50) return 96;
+  return 118;
 }
 
-function getMondayOfWeek(dateIso: ISODate): ISODate {
-  const d = parseISODate(dateIso);
-  const day = d.getDay(); // 0 = Sun, 1 = Mon ... 6 = Sat
-  const diffToMon = day === 0 ? -6 : 1 - day;
-  return addDays(dateIso, diffToMon);
+function getCapsuleShade(task: Task, isCurrent: boolean): string {
+  if (task.status === 'completed') return '#EFEFEF';
+  if (isCurrent) return '#0A0A0A';
+  switch (task.category) {
+    case 'health':
+      return '#171717';
+    case 'work':
+      return '#2B2B2B';
+    case 'education':
+      return '#3B3B3B';
+    case 'habits':
+      return '#222222';
+    case 'goals':
+    default:
+      return '#333333';
+  }
+}
+
+function getWeekDaysAround(centerIso: ISODate): { iso: ISODate; dayNum: number; shortDay: string; isToday: boolean }[] {
+  const d = parseISODate(centerIso);
+  // Find Monday of this week (getDay(): 0=Sun..6=Sat -> Monday offset)
+  const jsDay = d.getDay();
+  const diffToMon = jsDay === 0 ? -6 : 1 - jsDay;
+  const monIso = addDays(centerIso, diffToMon);
+  const todayIso = today();
+
+  return SHORT_WEEKDAYS.map((shortDay, idx) => {
+    const iso = addDays(monIso, idx);
+    const parsed = parseISODate(iso);
+    return {
+      iso,
+      dayNum: parsed.getDate(),
+      shortDay,
+      isToday: iso === todayIso,
+    };
+  });
 }
 
 export function TodayScreen() {
@@ -271,9 +156,10 @@ export function TodayScreen() {
     insights,
     pendingProposals,
     healthGuidance,
+    todayReview,
+    selectedDate,
     loading,
     error,
-    selectedDate,
     setSelectedDate,
     refreshAll,
     addTask,
@@ -295,37 +181,24 @@ export function TodayScreen() {
   const [editorVisible, setEditorVisible] = useState(false);
   const [editingTask, setEditingTask] = useState<Task | null>(null);
   const [healthModalVisible, setHealthModalVisible] = useState(false);
-
-  // Interactive completion state for starter demo habits & top circular bubbles
-  const [completedBubbleIds, setCompletedBubbleIds] = useState<Record<string, boolean>>({});
-  const [completedDemoTimelineIds, setCompletedDemoTimelineIds] = useState<Record<string, boolean>>({});
+  const [seedingRoutine, setSeedingRoutine] = useState(false);
 
   const activeDate = selectedDate || today();
+  const parsedDate = useMemo(() => parseISODate(activeDate), [activeDate]);
+  const dayMonthLabel = useMemo(() => {
+    const day = parsedDate.getDate();
+    const month = parsedDate.toLocaleDateString('en-US', { month: 'long' });
+    return `${day}. ${month}`;
+  }, [parsedDate]);
+  const yearLabel = useMemo(() => `${parsedDate.getFullYear()} ›`, [parsedDate]);
 
-  const headerDateParts = useMemo(() => {
-    const d = parseISODate(activeDate);
-    const dayNum = d.getDate();
-    const monthName = d.toLocaleDateString('en-US', { month: 'long' });
-    const yearNum = d.getFullYear();
-    return { dayNum, monthName, yearNum };
-  }, [activeDate]);
+  const weekDays = useMemo(() => getWeekDaysAround(activeDate), [activeDate]);
 
-  const weekDays = useMemo(() => {
-    const mon = getMondayOfWeek(activeDate);
-    const shortLabels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-    return shortLabels.map((label, idx) => {
-      const iso = addDays(mon, idx);
-      const dayNumber = parseISODate(iso).getDate();
-      return {
-        label,
-        iso,
-        dayNumber,
-        isSelected: iso === activeDate,
-        isToday: iso === today(),
-        dots: WEEK_MINI_DOTS[idx % WEEK_MINI_DOTS.length],
-      };
-    });
-  }, [activeDate]);
+  const triggerHaptic = () => {
+    if (Platform.OS !== 'web') {
+      void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+    }
+  };
 
   const onRefresh = async () => {
     setRefreshing(true);
@@ -336,96 +209,42 @@ export function TodayScreen() {
     }
   };
 
-  const triggerHaptic = () => {
-    if (Platform.OS !== 'web') {
-      void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
-    }
-  };
+  const stats = useMemo(() => {
+    const total = tasks.length;
+    const completed = tasks.filter((t) => t.status === 'completed').length;
+    const upcoming = tasks.filter((t) => t.status === 'pending').length;
+    const pct = total > 0 ? Math.round((completed / total) * 100) : 0;
+    const doneMin = tasks.filter((t) => t.status === 'completed').reduce((s, t) => s + t.durationMin, 0);
+    return { total, completed, upcoming, pct, doneMin };
+  }, [tasks]);
 
-  // Top circular anytime habits: combine unscheduled SQLite tasks + default quick habit bubbles
-  const anytimeTasks = useMemo(
-    () => tasks.filter((t) => !t.startTime && (filterCategory === 'all' || t.category === filterCategory)),
-    [tasks, filterCategory]
+  const filteredTasks = useMemo(() => {
+    if (filterCategory === 'all') return tasks;
+    return tasks.filter((t) => t.category === filterCategory);
+  }, [tasks, filterCategory]);
+
+  // Separate unscheduled/habit quick bubbles from timed timeline tasks
+  const quickHabitTasks = useMemo(
+    () => filteredTasks.filter((t) => !t.startTime || t.category === 'habits'),
+    [filteredTasks]
   );
 
-  // Timeline items: use real scheduled SQLite tasks if present; otherwise display the interactive starter timeline
-  const timelineItems: TimelineDisplayItem[] = useMemo(() => {
-    const timed = tasks
-      .filter((t) => Boolean(t.startTime))
-      .sort((a, b) => (a.startTime || '').localeCompare(b.startTime || ''));
+  // Timeline tasks sorted chronologically (timed tasks + fallback slot for any untimed tasks)
+  const timelineTasks = useMemo(() => {
+    const list = [...filteredTasks];
+    return list.sort((a, b) => {
+      const ta = a.startTime ? toMinutes(a.startTime) : 540;
+      const tb = b.startTime ? toMinutes(b.startTime) : 540;
+      return ta - tb;
+    });
+  }, [filteredTasks]);
 
-    const sourceList: TimelineDisplayItem[] =
-      timed.length > 0
-        ? timed.map((t, idx) => {
-            const start = t.startTime || '09:00';
-            const end = addMinutes(start, t.durationMin || 30);
-            const vis = resolveVisualStyleForTask(t, idx);
-            const curMin = toMinutes(nowHHMM());
-            const sMin = toMinutes(start);
-            const eMin = toMinutes(end);
-            const isNow = activeDate === today() && t.status === 'pending' && curMin >= sMin && curMin < eMin;
+  const currentMin = toMinutes(nowHHMM());
+  const isViewingToday = activeDate === today();
 
-            return {
-              id: t.id,
-              title: t.title,
-              startTime: start,
-              endTime: end,
-              durationMin: t.durationMin || 30,
-              color: vis.color,
-              icon: vis.icon,
-              status: t.status,
-              category: t.category,
-              activeRemainingLabel: isNow ? `${Math.max(1, eMin - curMin)}m remaining` : undefined,
-              activeMidTime: isNow ? nowHHMM() : undefined,
-              isDemo: false,
-              rawTask: t,
-            };
-          })
-        : STARTER_TIMELINE_ITEMS.map((item) => ({
-            ...item,
-            status: completedDemoTimelineIds[item.id] ? ('completed' as TaskStatus) : ('pending' as TaskStatus),
-          }));
-
-    if (filterCategory === 'all') return sourceList;
-    return sourceList.filter((item) => item.category === filterCategory);
-  }, [tasks, filterCategory, activeDate, completedDemoTimelineIds]);
-
-  const completedCount = useMemo(
-    () => timelineItems.filter((item) => item.status === 'completed').length,
-    [timelineItems]
-  );
-
-  const handleToggleTimelineItem = async (item: TimelineDisplayItem) => {
+  const handleStatusChange = async (id: string, status: TaskStatus) => {
     triggerHaptic();
-    if (item.isDemo) {
-      setCompletedDemoTimelineIds((prev) => ({ ...prev, [item.id]: !prev[item.id] }));
-      return;
-    }
-    const nextStatus: TaskStatus = item.status === 'completed' ? 'pending' : 'completed';
-    await changeTaskStatus(item.id, nextStatus);
-  };
-
-  const handlePressBubble = async (bubble: QuickHabitBubble) => {
-    triggerHaptic();
-    if (bubble.actionType === 'water') {
-      await recordWater(0.25);
-      setCompletedBubbleIds((prev) => ({ ...prev, [bubble.id]: true }));
-      return;
-    }
-    if (bubble.actionType === 'review') {
-      setPendingAssistantPrompt({
-        mode: 'review',
-        text: 'Let us do my daily evening review.',
-        autoSend: true,
-      });
-      router.push('/(tabs)/assistant');
-      return;
-    }
-    if (bubble.actionType === 'ai_plan') {
-      setCompletedBubbleIds((prev) => ({ ...prev, [bubble.id]: !prev[bubble.id] }));
-      return;
-    }
-    setCompletedBubbleIds((prev) => ({ ...prev, [bubble.id]: !prev[bubble.id] }));
+    await changeTaskStatus(id, status);
   };
 
   const handleAskReschedule = (task: Task) => {
@@ -435,6 +254,58 @@ export function TodayScreen() {
       autoSend: true,
     });
     router.push('/(tabs)/assistant');
+  };
+
+  const handleStartReview = () => {
+    triggerHaptic();
+    setPendingAssistantPrompt({
+      mode: 'review',
+      text: 'Let us do my daily evening review.',
+      autoSend: true,
+    });
+    router.push('/(tabs)/assistant');
+  };
+
+  const handleStructureTomorrow = () => {
+    triggerHaptic();
+    setPendingAssistantPrompt({
+      mode: 'chat',
+      text: 'Help me structure my schedule and habits for tomorrow.',
+      autoSend: true,
+    });
+    router.push('/(tabs)/assistant');
+  };
+
+  const handleSeedSampleTimeline = async () => {
+    if (seedingRoutine) return;
+    triggerHaptic();
+    setSeedingRoutine(true);
+    try {
+      const sample: {
+        title: string;
+        category: Category;
+        startTime: HHMM;
+        durationMin: number;
+      }[] = [
+        { title: 'Rise and Shine', category: 'habits', startTime: '08:30', durationMin: 15 },
+        { title: 'Morning Mobility & Workout', category: 'health', startTime: '09:00', durationMin: 45 },
+        { title: 'Take a Shower', category: 'habits', startTime: '10:00', durationMin: 15 },
+        { title: 'Have a Coffee & Plan', category: 'habits', startTime: '10:15', durationMin: 15 },
+        { title: 'Deep Work & Focus Block', category: 'work', startTime: '10:30', durationMin: 45 },
+      ];
+      for (const item of sample) {
+        await addTask({
+          title: item.title,
+          category: item.category,
+          date: activeDate,
+          startTime: item.startTime,
+          durationMin: item.durationMin,
+          priority: 'medium',
+        });
+      }
+    } finally {
+      setSeedingRoutine(false);
+    }
   };
 
   const handleHealthLog = async (type: HealthLogType, primary: string, secondary?: string) => {
@@ -470,32 +341,28 @@ export function TodayScreen() {
     );
   }
 
+  const waterLiters = healthGuidance?.todayWaterLiters ?? 0;
+  const waterTarget = healthGuidance?.recommendedWaterLiters ?? 2.5;
+
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
       {/* =================================================================== */}
-      {/* TOP CALENDAR HEADER ("30. November 2026 ›" + 7-DAY WEEK STRIP)      */}
+      {/* TOP CALENDAR HEADER & 7-DAY WEEK STRIP WITH MINI HABIT DOTS         */}
       {/* =================================================================== */}
       <View style={styles.calendarHeader}>
-        <View style={styles.topTitleRow}>
+        <View style={styles.headerTopRow}>
           <Pressable
             onPress={() => {
               triggerHaptic();
               void setSelectedDate(today());
             }}
-            style={styles.dateTitlePressable}
+            style={styles.dateTitleRow}
           >
-            <Text style={styles.dateTitleDark}>
-              {headerDateParts.dayNum}. {headerDateParts.monthName}{' '}
-            </Text>
-            <Text style={styles.dateTitleCoral}>{headerDateParts.yearNum} ›</Text>
+            <Text style={styles.dateHeroDayMonth}>{dayMonthLabel}</Text>
+            <Text style={styles.dateHeroYear}>{yearLabel}</Text>
           </Pressable>
 
           <View style={styles.headerActions}>
-            <ShaperMascot
-              size={38}
-              celebrate={timelineItems.length > 0 && completedCount === timelineItems.length}
-              isHappy={completedCount > 0}
-            />
             <Pressable
               onPress={() => {
                 triggerHaptic();
@@ -503,70 +370,93 @@ export function TodayScreen() {
                 setEditorVisible(true);
               }}
               style={({ pressed }) => [styles.headerIconBtn, pressed && { opacity: 0.7 }]}
-              accessibilityLabel="Add activity"
+              accessibilityLabel="Add task or habit"
             >
-              <Ionicons name="add" size={21} color={colors.text} />
+              <Ionicons name="add" size={20} color={colors.text} />
             </Pressable>
             <Pressable
-              onPress={() => router.push('/settings')}
+              onPress={() => {
+                triggerHaptic();
+                router.push('/settings');
+              }}
               style={({ pressed }) => [styles.headerIconBtn, pressed && { opacity: 0.7 }]}
               accessibilityLabel="Settings"
             >
-              <Ionicons name="settings-outline" size={19} color={colors.text} />
+              <Ionicons name="settings-outline" size={18} color={colors.text} />
             </Pressable>
           </View>
         </View>
 
-        {/* 7-Day Weekly Calendar Strip with Overlapping Mini Activity Icons */}
+        {/* 7-Day Week Strip with Stacked Mini Habit Icon Circles */}
         <View style={styles.weekStripRow}>
-          {weekDays.map((day) => (
-            <Pressable
-              key={day.iso}
-              onPress={() => {
-                triggerHaptic();
-                void setSelectedDate(day.iso);
-              }}
-              style={styles.weekDayCol}
-            >
-              <Text style={[styles.weekDayLabel, day.isSelected && styles.weekDayLabelSelected]}>
-                {day.label}
-              </Text>
-              <View style={[styles.weekDayNumCircle, day.isSelected && styles.weekDayNumCircleSelected]}>
-                <Text style={[styles.weekDayNumText, day.isSelected && styles.weekDayNumTextSelected]}>
-                  {day.dayNumber}
+          {weekDays.map((wd, dayIdx) => {
+            const isSelected = wd.iso === activeDate;
+            const miniIcons = DAY_MINI_ICONS[dayIdx % DAY_MINI_ICONS.length];
+            return (
+              <Pressable
+                key={wd.iso}
+                onPress={() => {
+                  triggerHaptic();
+                  void setSelectedDate(wd.iso);
+                }}
+                style={styles.weekDayCol}
+              >
+                <Text
+                  style={[
+                    styles.weekDayLabel,
+                    isSelected && styles.weekDayLabelActive,
+                  ]}
+                >
+                  {wd.shortDay}
                 </Text>
-              </View>
 
-              {/* Overlapping mini colored activity icon dots under each day */}
-              <View style={styles.weekDotsRow}>
-                {day.dots.map((dot, dIdx) => (
-                  <View
-                    key={`${day.iso}-dot-${dIdx}`}
+                <View
+                  style={[
+                    styles.weekDayCircle,
+                    isSelected && styles.weekDayCircleActive,
+                    !isSelected && wd.isToday && styles.weekDayCircleToday,
+                  ]}
+                >
+                  <Text
                     style={[
-                      styles.weekMiniDot,
-                      {
-                        backgroundColor: dot.color,
-                        marginLeft: dIdx === 0 ? 0 : -4,
-                        zIndex: 10 - dIdx,
-                      },
+                      styles.weekDayNum,
+                      isSelected && styles.weekDayNumActive,
                     ]}
                   >
-                    <Ionicons name={dot.icon} size={7.5} color="#FFFFFF" />
-                  </View>
-                ))}
-              </View>
-            </Pressable>
-          ))}
+                    {wd.dayNum}
+                  </Text>
+                </View>
+
+                {/* Overlapping Mini Activity/Habit Icon Cluster */}
+                <View style={styles.miniIconCluster}>
+                  {miniIcons.map((ic, i) => (
+                    <View
+                      key={i}
+                      style={[
+                        styles.miniIconDot,
+                        {
+                          backgroundColor: isSelected
+                            ? '#0A0A0A'
+                            : MINI_SHADES[i % MINI_SHADES.length],
+                          marginLeft: i === 0 ? 0 : -4,
+                        },
+                      ]}
+                    >
+                      <Ionicons name={ic} size={7.5} color="#FFFFFF" />
+                    </View>
+                  ))}
+                </View>
+              </Pressable>
+            );
+          })}
         </View>
       </View>
 
       {/* =================================================================== */}
-      {/* WHITE ROUNDED BOTTOM SHEET: HABIT BUBBLES + VERTICAL TIMELINE       */}
+      {/* ELEVATED WHITE DAILY SHEET: CIRCULAR HABIT DOCK + CAPSULE TIMELINE  */}
       {/* =================================================================== */}
       <View style={styles.sheetContainer}>
-        <View style={styles.sheetHandleWrap}>
-          <View style={styles.sheetHandle} />
-        </View>
+        <View style={styles.sheetHandle} />
 
         <ScrollView
           contentContainerStyle={styles.scroll}
@@ -579,84 +469,168 @@ export function TodayScreen() {
             </View>
           ) : null}
 
-          {/* 1. HORIZONTAL CIRCULAR ANYTIME HABITS & QUICK ROUTINES ROW */}
+          {/* =============================================================== */}
+          {/* HORIZONTAL CIRCULAR HABITS & ANYTIME TO-DO BUBBLE DOCK          */}
+          {/* =============================================================== */}
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.bubblesRow}
+            contentContainerStyle={styles.bubbleDockRow}
           >
-            {anytimeTasks.map((task, idx) => {
-              const vis = resolveVisualStyleForTask(task, idx);
-              const isDone = task.status === 'completed';
+            {/* 1. User's Anytime To-Dos & Daily Habits */}
+            {quickHabitTasks.map((ht) => {
+              const done = ht.status === 'completed';
               return (
                 <Pressable
-                  key={task.id}
-                  onPress={() => void changeTaskStatus(task.id, isDone ? 'pending' : 'completed')}
+                  key={ht.id}
+                  onPress={() =>
+                    void handleStatusChange(ht.id, done ? 'pending' : 'completed')
+                  }
                   onLongPress={() => {
-                    setEditingTask(task);
+                    setEditingTask(ht);
                     setEditorVisible(true);
                   }}
-                  style={styles.bubbleItem}
+                  style={styles.habitBubbleItem}
                 >
-                  <View style={[styles.bubbleCircle, { backgroundColor: vis.color }, isDone && styles.bubbleDone]}>
-                    <Ionicons name={isDone ? 'checkmark' : vis.icon} size={26} color="#FFFFFF" />
+                  <View
+                    style={[
+                      styles.habitBubbleCircle,
+                      done ? styles.habitBubbleCircleDone : styles.habitBubbleCircleActive,
+                    ]}
+                  >
+                    <Ionicons
+                      name={done ? 'checkmark' : getSmartTaskIcon(ht)}
+                      size={23}
+                      color={done ? '#0A0A0A' : '#FFFFFF'}
+                    />
                   </View>
-                  <Text style={[styles.bubbleLabel, isDone && styles.bubbleLabelDone]} numberOfLines={2}>
-                    {task.title}
+                  <Text
+                    numberOfLines={2}
+                    style={[styles.habitBubbleLabel, done && styles.habitBubbleLabelDone]}
+                  >
+                    {ht.title}
                   </Text>
                 </Pressable>
               );
             })}
 
-            {DEFAULT_HABIT_BUBBLES.map((bubble) => {
-              const isDone = Boolean(completedBubbleIds[bubble.id]);
-              const subtitle =
-                bubble.id === 'habit-hydrate' && healthGuidance
-                  ? `Hydrate\n${healthGuidance.todayWaterLiters}/${healthGuidance.recommendedWaterLiters}L`
-                  : bubble.title;
-              return (
-                <Pressable
-                  key={bubble.id}
-                  onPress={() => void handlePressBubble(bubble)}
-                  onLongPress={() => {
-                    if (bubble.actionType === 'water') setHealthModalVisible(true);
-                  }}
-                  style={styles.bubbleItem}
-                >
-                  <View style={[styles.bubbleCircle, { backgroundColor: bubble.color }, isDone && styles.bubbleDone]}>
-                    <Ionicons name={isDone ? 'checkmark' : bubble.icon} size={26} color="#FFFFFF" />
-                    {isDone ? (
-                      <View style={styles.bubbleCheckBadge}>
-                        <Ionicons name="checkmark" size={10} color="#FFFFFF" />
-                      </View>
-                    ) : null}
-                  </View>
-                  <Text style={[styles.bubbleLabel, isDone && styles.bubbleLabelDone]} numberOfLines={2}>
-                    {subtitle}
-                  </Text>
-                </Pressable>
-              );
-            })}
+            {/* 2. Quick Hydration Habit Bubble */}
+            <Pressable
+              onPress={() => {
+                triggerHaptic();
+                void recordWater(0.25);
+              }}
+              onLongPress={() => setHealthModalVisible(true)}
+              style={styles.habitBubbleItem}
+            >
+              <View style={[styles.habitBubbleCircle, styles.habitBubbleCircleCharcoal]}>
+                <Ionicons name="water-outline" size={23} color="#FFFFFF" />
+              </View>
+              <Text numberOfLines={2} style={styles.habitBubbleLabel}>
+                {`Hydrate\n${waterLiters}/${waterTarget}L`}
+              </Text>
+            </Pressable>
 
-            {/* Add New Habit / Task Bubble */}
+            {/* 3. Structure Tomorrow AI Bubble */}
+            <Pressable
+              onPress={handleStructureTomorrow}
+              style={styles.habitBubbleItem}
+            >
+              <View style={[styles.habitBubbleCircle, styles.habitBubbleCircleSlate]}>
+                <Ionicons name="checkmark-circle-outline" size={23} color="#FFFFFF" />
+              </View>
+              <Text numberOfLines={2} style={styles.habitBubbleLabel}>
+                {'Structure\nTomorrow'}
+              </Text>
+            </Pressable>
+
+            {/* 4. Evening Daily Review Bubble */}
+            <Pressable
+              onPress={handleStartReview}
+              style={styles.habitBubbleItem}
+            >
+              <View
+                style={[
+                  styles.habitBubbleCircle,
+                  todayReview?.status === 'completed'
+                    ? styles.habitBubbleCircleDone
+                    : styles.habitBubbleCircleDark,
+                ]}
+              >
+                <Ionicons
+                  name="moon-outline"
+                  size={22}
+                  color={todayReview?.status === 'completed' ? '#0A0A0A' : '#FFFFFF'}
+                />
+              </View>
+              <Text numberOfLines={2} style={styles.habitBubbleLabel}>
+                {todayReview?.status === 'completed' ? 'Review\nComplete' : 'Evening\nReview'}
+              </Text>
+            </Pressable>
+
+            {/* 5. Log Health Modal Bubble */}
+            <Pressable
+              onPress={() => {
+                triggerHaptic();
+                setHealthModalVisible(true);
+              }}
+              style={styles.habitBubbleItem}
+            >
+              <View style={[styles.habitBubbleCircle, styles.habitBubbleCircleOutline]}>
+                <Ionicons name="pulse-outline" size={22} color="#0A0A0A" />
+              </View>
+              <Text numberOfLines={2} style={styles.habitBubbleLabel}>
+                {'Log\nHealth'}
+              </Text>
+            </Pressable>
+
+            {/* 6. New Task / Habit Bubble */}
             <Pressable
               onPress={() => {
                 triggerHaptic();
                 setEditingTask(null);
                 setEditorVisible(true);
               }}
-              style={styles.bubbleItem}
+              style={styles.habitBubbleItem}
             >
-              <View style={styles.bubbleAddCircle}>
-                <Ionicons name="add" size={26} color={colors.textSecondary} />
+              <View style={[styles.habitBubbleCircle, styles.habitBubbleCircleOutline]}>
+                <Ionicons name="add" size={24} color="#0A0A0A" />
               </View>
-              <Text style={styles.bubbleLabel} numberOfLines={2}>
+              <Text numberOfLines={2} style={styles.habitBubbleLabel}>
                 {'New\nActivity'}
               </Text>
             </Pressable>
           </ScrollView>
 
-          {/* Compact Filter & Quick Health Bar */}
+          {/* Compact Companion Status Bar + Category Filter */}
+          <View style={styles.companionBar}>
+            <ShaperMascot
+              size={44}
+              celebrate={stats.total > 0 && stats.pct === 100}
+              motivate={stats.pct >= 50 && stats.pct < 100}
+              isSad={missedTasks.length > 0 && stats.completed === 0}
+              isHappy={stats.completed > 0}
+            />
+            <View style={{ flex: 1 }}>
+              <Text style={styles.companionTitle}>
+                {stats.total === 0
+                  ? 'Ready to structure your day'
+                  : `${stats.completed} of ${stats.total} completed (${stats.pct}%)`}
+              </Text>
+              <Text style={styles.companionSub}>
+                {stats.total > 0
+                  ? `${formatDuration(stats.doneMin)} logged · ${stats.upcoming} remaining`
+                  : 'Tap a habit bubble above or build your timeline below'}
+              </Text>
+            </View>
+            {missedTasks.length > 0 ? (
+              <View style={styles.missedPill}>
+                <Text style={styles.missedPillText}>{missedTasks.length} missed</Text>
+              </View>
+            ) : null}
+          </View>
+
+          {/* Category Filter Strip */}
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
@@ -675,16 +649,9 @@ export function TodayScreen() {
                 onPress={() => setFilterCategory(cat)}
               />
             ))}
-            <Pressable
-              onPress={() => setHealthModalVisible(true)}
-              style={styles.healthChip}
-            >
-              <Ionicons name="water-outline" size={13} color={TIMELINE_PALETTE.steelBlue} />
-              <Text style={styles.healthChipText}>Log Health</Text>
-            </Pressable>
           </ScrollView>
 
-          {/* Pending AI Proposals (if any) */}
+          {/* Pending AI Proposals */}
           {pendingProposals.length > 0 ? (
             <View style={styles.section}>
               <Text style={styles.sectionTitle}>Needs Your Approval</Text>
@@ -701,144 +668,204 @@ export function TodayScreen() {
             </View>
           ) : null}
 
-          {/* Missed Tasks Banner (if any) */}
-          {missedTasks.length > 0 ? (
-            <View style={styles.missedBanner}>
-              <View style={styles.missedLeft}>
-                <Ionicons name="alert-circle" size={18} color={TIMELINE_PALETTE.coral} />
-                <Text style={styles.missedText}>
-                  {missedTasks.length} missed {missedTasks.length === 1 ? 'activity' : 'activities'} need rescheduling
-                </Text>
-              </View>
-              <Pressable
-                onPress={() => handleAskReschedule(missedTasks[0])}
-                style={styles.missedBtn}
-              >
-                <Text style={styles.missedBtnText}>Fix with AI</Text>
-              </Pressable>
-            </View>
-          ) : null}
-
-          {/* AI Insights (if any) */}
+          {/* Proactive AI Insights */}
           {insights.length > 0 ? (
-            <View style={styles.insightBanner}>
-              <Ionicons name="sparkles-outline" size={16} color={TIMELINE_PALETTE.deepNavy} />
-              <Text style={styles.insightBannerText} numberOfLines={2}>
-                {insights[0].title}: {insights[0].body}
-              </Text>
-              <Pressable onPress={() => dismissInsight(insights[0].id)} hitSlop={8}>
-                <Ionicons name="close" size={16} color={colors.textTertiary} />
-              </Pressable>
-            </View>
-          ) : null}
-
-          {/* =============================================================== */}
-          {/* 2. VERTICAL PROPORTIONAL TIME-BLOCKED HABIT & ACTIVITY TIMELINE */}
-          {/* =============================================================== */}
-          <View style={styles.timelineList}>
-            {timelineItems.map((item, idx) => {
-              const isDone = item.status === 'completed';
-              const isLast = idx === timelineItems.length - 1;
-              const nextItem = !isLast ? timelineItems[idx + 1] : null;
-              const showBottomEndTime = isLast || (nextItem && nextItem.startTime !== item.endTime);
-
-              // Proportional pill height matching the reference screenshot:
-              // 15m -> 56px circle; 30m -> 84px capsule; 45-60m+ -> 134px tall capsule
-              const nodeHeight =
-                item.durationMin <= 15
-                  ? 56
-                  : item.durationMin <= 30
-                    ? 84
-                    : Math.min(156, Math.max(126, item.durationMin * 2.2));
-
-              const timeRangeSubtitle = item.activeRemainingLabel
-                ? item.activeRemainingLabel
-                : `${item.startTime}–${item.endTime} (${formatDuration(item.durationMin)})`;
-
-              return (
-                <View key={item.id} style={styles.timelineRow}>
-                  {/* LEFT TIME GUTTER */}
-                  <View style={[styles.timeGutter, { minHeight: nodeHeight + 18 }]}>
-                    <Text style={styles.timeText}>{item.startTime}</Text>
-                    {item.activeMidTime ? (
-                      <Text style={styles.timeTextActiveNow}>{item.activeMidTime}</Text>
-                    ) : null}
-                    {showBottomEndTime ? (
-                      <Text style={styles.timeTextBottom}>{item.endTime}</Text>
-                    ) : null}
-                  </View>
-
-                  {/* CENTER VERTICAL TRACK & PROPORTIONAL CAPSULE / CIRCLE NODE */}
-                  <View style={[styles.nodeCol, { minHeight: nodeHeight + 18 }]}>
-                    {/* Continuous vertical connector line behind nodes */}
-                    {!isLast ? <View style={styles.verticalConnectorLine} /> : null}
-
-                    <Pressable
-                      onPress={() => {
-                        if (item.rawTask) {
-                          setEditingTask(item.rawTask);
-                          setEditorVisible(true);
-                        } else {
-                          void handleToggleTimelineItem(item);
-                        }
-                      }}
-                      style={[
-                        styles.timelineNode,
-                        {
-                          height: nodeHeight,
-                          backgroundColor: item.color,
-                        },
-                        isDone && styles.timelineNodeDone,
-                      ]}
-                    >
-                      <Ionicons name={item.icon} size={24} color="#FFFFFF" />
+            <View style={styles.section}>
+              {insights.slice(0, 1).map((ins) => (
+                <View key={ins.id} style={styles.insightCard}>
+                  <View style={styles.insightHeader}>
+                    <Ionicons
+                      name={ins.type === 'warning' ? 'alert-circle-outline' : 'bulb-outline'}
+                      size={16}
+                      color={colors.text}
+                    />
+                    <Text style={styles.insightTitle}>{ins.title}</Text>
+                    <Pressable onPress={() => dismissInsight(ins.id)} hitSlop={8}>
+                      <Ionicons name="close" size={16} color={colors.textTertiary} />
                     </Pressable>
                   </View>
+                  <Text style={styles.insightBody}>{ins.body}</Text>
+                </View>
+              ))}
+            </View>
+          ) : null}
 
-                  {/* CENTER-RIGHT ACTIVITY DETAILS */}
+          {/* =============================================================== */}
+          {/* PROPORTIONAL VERTICAL CAPSULE TIMELINE STREAM                   */}
+          {/* =============================================================== */}
+          <View style={styles.timelineSection}>
+            {timelineTasks.length === 0 ? (
+              <View style={styles.emptyCard}>
+                <ShaperMascot size={58} mood="calm" />
+                <Text style={styles.emptyTitle}>No timeline activities yet</Text>
+                <Text style={styles.emptySub}>
+                  Add your daily activities or load a sample structured timeline to see your day in action.
+                </Text>
+                <View style={styles.emptyActionsRow}>
                   <Pressable
                     onPress={() => {
-                      if (item.rawTask) {
-                        setEditingTask(item.rawTask);
-                        setEditorVisible(true);
-                      } else {
-                        void handleToggleTimelineItem(item);
-                      }
+                      setEditingTask(null);
+                      setEditorVisible(true);
                     }}
-                    style={styles.detailsCol}
+                    style={({ pressed }) => [styles.primaryEmptyBtn, pressed && { opacity: 0.85 }]}
                   >
-                    <Text style={styles.timelineMetaText}>{timeRangeSubtitle}</Text>
-                    <Text
-                      style={[
-                        styles.timelineTitleText,
-                        isDone && styles.timelineTitleTextDone,
-                      ]}
-                      numberOfLines={2}
-                    >
-                      {item.title}
+                    <Ionicons name="add" size={16} color="#FFFFFF" />
+                    <Text style={styles.primaryEmptyBtnText}>Add Activity</Text>
+                  </Pressable>
+                  <Pressable
+                    onPress={handleSeedSampleTimeline}
+                    disabled={seedingRoutine}
+                    style={({ pressed }) => [styles.secondaryEmptyBtn, pressed && { opacity: 0.8 }]}
+                  >
+                    <Ionicons name="sparkles-outline" size={15} color="#0A0A0A" />
+                    <Text style={styles.secondaryEmptyBtnText}>
+                      {seedingRoutine ? 'Loading…' : 'Load Sample Day'}
                     </Text>
                   </Pressable>
-
-                  {/* RIGHT COLORED CIRCULAR COMPLETION RADIO RING */}
-                  <Pressable
-                    onPress={() => void handleToggleTimelineItem(item)}
-                    hitSlop={12}
-                    style={[
-                      styles.radioCircle,
-                      {
-                        borderColor: item.color,
-                        backgroundColor: isDone ? item.color : 'transparent',
-                      },
-                    ]}
-                    accessibilityRole="checkbox"
-                    accessibilityState={{ checked: isDone }}
-                    accessibilityLabel={`Mark ${item.title} as ${isDone ? 'pending' : 'completed'}`}
-                  >
-                    {isDone ? <Ionicons name="checkmark" size={16} color="#FFFFFF" /> : null}
-                  </Pressable>
                 </View>
-              );
-            })}
+              </View>
+            ) : (
+              timelineTasks.map((task, idx) => {
+                const startHHMM: HHMM = task.startTime ?? '09:00';
+                const endHHMM: HHMM = addMinutes(startHHMM, task.durationMin);
+                const startM = toMinutes(startHHMM);
+                const endM = startM + task.durationMin;
+                const isDone = task.status === 'completed';
+                const isMissed = task.status === 'missed';
+                const isCurrent =
+                  isViewingToday &&
+                  !isDone &&
+                  task.startTime != null &&
+                  currentMin >= startM &&
+                  currentMin < endM;
+                const remainingMin = isCurrent ? Math.max(1, endM - currentMin) : 0;
+
+                const capsuleHeight = getCapsuleHeight(task.durationMin);
+                const capsuleColor = getCapsuleShade(task, isCurrent);
+                const iconName = getSmartTaskIcon(task);
+                const isLast = idx === timelineTasks.length - 1;
+
+                // Check if previous task ended at the exact same timestamp to avoid duplicate label overlap
+                const prevTask = idx > 0 ? timelineTasks[idx - 1] : null;
+                const prevEndHHMM = prevTask
+                  ? addMinutes(prevTask.startTime ?? '09:00', prevTask.durationMin)
+                  : null;
+                const showStartLabel = prevEndHHMM !== startHHMM;
+
+                return (
+                  <View key={task.id} style={styles.timelineRow}>
+                    {/* 1. LEFT TIME GUTTER */}
+                    <View style={[styles.timeGutter, { minHeight: capsuleHeight + 18 }]}>
+                      {showStartLabel ? (
+                        <Text style={styles.timeText}>{startHHMM}</Text>
+                      ) : (
+                        <View style={{ height: 14 }} />
+                      )}
+                      {isCurrent ? (
+                        <Text style={styles.timeTextCurrent}>{nowHHMM()}</Text>
+                      ) : null}
+                      <Text style={styles.timeText}>{endHHMM}</Text>
+                    </View>
+
+                    {/* 2. CENTER PROPORTIONAL CAPSULE PILL & VERTICAL SPINE */}
+                    <View style={styles.spineCol}>
+                      <Pressable
+                        onPress={() => {
+                          setEditingTask(task);
+                          setEditorVisible(true);
+                        }}
+                        style={[
+                          styles.capsuleNode,
+                          {
+                            height: capsuleHeight,
+                            backgroundColor: capsuleColor,
+                            borderColor: isDone ? '#0A0A0A' : capsuleColor,
+                            borderWidth: isDone ? 1.8 : 0,
+                          },
+                        ]}
+                      >
+                        <Ionicons
+                          name={iconName}
+                          size={22}
+                          color={isDone ? '#0A0A0A' : '#FFFFFF'}
+                        />
+                      </Pressable>
+                      {!isLast ? <View style={styles.spineConnector} /> : null}
+                    </View>
+
+                    {/* 3. TASK DETAILS COLUMN */}
+                    <Pressable
+                      onPress={() => {
+                        setEditingTask(task);
+                        setEditorVisible(true);
+                      }}
+                      style={styles.taskBodyCol}
+                    >
+                      <Text
+                        style={[
+                          styles.taskRangeMeta,
+                          isCurrent && styles.taskRangeMetaCurrent,
+                        ]}
+                      >
+                        {isCurrent
+                          ? `${remainingMin}m remaining`
+                          : task.startTime
+                            ? `${startHHMM}–${endHHMM} (${formatDuration(task.durationMin)})`
+                            : `Anytime (${formatDuration(task.durationMin)})`}
+                      </Text>
+
+                      <Text
+                        numberOfLines={2}
+                        style={[
+                          styles.taskMainTitle,
+                          isDone && styles.taskMainTitleDone,
+                        ]}
+                      >
+                        {task.title}
+                      </Text>
+
+                      {task.notes ? (
+                        <Text numberOfLines={1} style={styles.taskNoteSub}>
+                          {task.notes}
+                        </Text>
+                      ) : null}
+
+                      {isMissed ? (
+                        <Pressable
+                          onPress={() => handleAskReschedule(task)}
+                          style={styles.rescheduleChip}
+                        >
+                          <Ionicons name="sparkles-outline" size={12} color="#0A0A0A" />
+                          <Text style={styles.rescheduleChipText}>Reschedule with AI</Text>
+                        </Pressable>
+                      ) : null}
+                    </Pressable>
+
+                    {/* 4. RIGHT CIRCULAR COMPLETION RADIO RING */}
+                    <Pressable
+                      onPress={() =>
+                        void handleStatusChange(
+                          task.id,
+                          isDone ? 'pending' : 'completed'
+                        )
+                      }
+                      hitSlop={12}
+                      style={[
+                        styles.radioCircle,
+                        isDone && styles.radioCircleDone,
+                      ]}
+                      accessibilityRole="checkbox"
+                      accessibilityState={{ checked: isDone }}
+                      accessibilityLabel={`Mark ${task.title} as ${isDone ? 'pending' : 'completed'}`}
+                    >
+                      {isDone ? (
+                        <Ionicons name="checkmark" size={15} color="#FFFFFF" />
+                      ) : null}
+                    </Pressable>
+                  </View>
+                );
+              })
+            )}
           </View>
         </ScrollView>
       </View>
@@ -888,7 +915,7 @@ function FilterPill({
 const styles = StyleSheet.create({
   safe: {
     flex: 1,
-    backgroundColor: '#F3F2EE',
+    backgroundColor: '#F3F4F6',
   },
   center: {
     flex: 1,
@@ -900,35 +927,34 @@ const styles = StyleSheet.create({
     ...typography.body,
     color: colors.textSecondary,
   },
-
-  // Top Warm Off-White Calendar Header
+  // Top Calendar & 7-Day Week Strip
   calendarHeader: {
-    backgroundColor: '#F3F2EE',
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.xs,
     paddingBottom: spacing.md,
+    backgroundColor: '#F3F4F6',
   },
-  topTitleRow: {
+  headerTopRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     marginBottom: spacing.sm + 2,
   },
-  dateTitlePressable: {
+  dateTitleRow: {
     flexDirection: 'row',
     alignItems: 'baseline',
-    flexShrink: 1,
+    gap: 7,
   },
-  dateTitleDark: {
+  dateHeroDayMonth: {
     fontFamily: fonts.headingBold,
-    fontSize: 25,
+    fontSize: 27,
     color: '#0A0A0A',
     letterSpacing: -0.6,
   },
-  dateTitleCoral: {
+  dateHeroYear: {
     fontFamily: fonts.headingBold,
     fontSize: 25,
-    color: TIMELINE_PALETTE.coral,
+    color: '#9CA3AF',
     letterSpacing: -0.4,
   },
   headerActions: {
@@ -942,93 +968,90 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: '#E5E3DC',
+    borderColor: '#E5E7EB',
     alignItems: 'center',
     justifyContent: 'center',
   },
-
-  // 7-Day Weekly Strip
   weekStripRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 2,
   },
   weekDayCol: {
-    alignItems: 'center',
     flex: 1,
+    alignItems: 'center',
     gap: 4,
   },
   weekDayLabel: {
     fontFamily: fonts.bodyRegular,
     fontSize: 12,
-    color: '#8C8881',
+    color: '#6B7280',
   },
-  weekDayLabelSelected: {
+  weekDayLabelActive: {
     fontFamily: fonts.cardSemiBold,
-    color: '#57534E',
+    color: '#0A0A0A',
   },
-  weekDayNumCircle: {
-    width: 33,
-    height: 33,
-    borderRadius: 16.5,
+  weekDayCircle: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  weekDayNumCircleSelected: {
-    backgroundColor: TIMELINE_PALETTE.coral,
+  weekDayCircleActive: {
+    backgroundColor: '#0A0A0A',
   },
-  weekDayNumText: {
+  weekDayCircleToday: {
+    borderWidth: 1.5,
+    borderColor: '#0A0A0A',
+  },
+  weekDayNum: {
     fontFamily: fonts.headingBold,
     fontSize: 16,
     color: '#0A0A0A',
   },
-  weekDayNumTextSelected: {
+  weekDayNumActive: {
     color: '#FFFFFF',
   },
-  weekDotsRow: {
+  miniIconCluster: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: 2,
-    height: 15,
+    marginTop: 1,
   },
-  weekMiniDot: {
+  miniIconDot: {
     width: 14,
     height: 14,
     borderRadius: 7,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1.2,
-    borderColor: '#F3F2EE',
+    borderColor: '#F3F4F6',
   },
 
-  // White Rounded Bottom Sheet
+  // Elevated White Daily Sheet
   sheetContainer: {
     flex: 1,
     backgroundColor: '#FFFFFF',
-    borderTopLeftRadius: 30,
-    borderTopRightRadius: 30,
-    shadowColor: '#0F172A',
+    borderTopLeftRadius: 28,
+    borderTopRightRadius: 28,
+    paddingTop: 8,
+    shadowColor: '#0A0A0A',
     shadowOffset: { width: 0, height: -3 },
     shadowOpacity: 0.05,
     shadowRadius: 10,
     elevation: 4,
   },
-  sheetHandleWrap: {
-    alignItems: 'center',
-    paddingTop: 10,
-    paddingBottom: 4,
-  },
   sheetHandle: {
-    width: 42,
-    height: 5,
-    borderRadius: 3,
-    backgroundColor: '#DDDAD3',
+    width: 38,
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: '#E5E7EB',
+    alignSelf: 'center',
+    marginBottom: 10,
   },
   scroll: {
     paddingHorizontal: spacing.lg,
-    paddingTop: spacing.sm,
     paddingBottom: 32,
   },
   errorBanner: {
@@ -1043,111 +1066,123 @@ const styles = StyleSheet.create({
     color: colors.danger,
   },
 
-  // Top Circular Anytime Habit Bubbles Row
-  bubblesRow: {
+  // Horizontal Circular Habit & To-Do Bubble Dock
+  bubbleDockRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    gap: 22,
-    paddingVertical: spacing.sm,
+    gap: 16,
+    paddingVertical: 8,
     paddingHorizontal: 4,
+    marginBottom: 8,
   },
-  bubbleItem: {
+  habitBubbleItem: {
+    width: 68,
     alignItems: 'center',
-    width: 72,
     gap: 7,
   },
-  bubbleCircle: {
-    width: 62,
-    height: 62,
-    borderRadius: 31,
+  habitBubbleCircle: {
+    width: 58,
+    height: 58,
+    borderRadius: 29,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#0F172A',
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.1,
-    shadowRadius: 5,
-    elevation: 3,
   },
-  bubbleDone: {
-    opacity: 0.78,
-  },
-  bubbleCheckBadge: {
-    position: 'absolute',
-    bottom: 0,
-    right: 0,
-    width: 18,
-    height: 18,
-    borderRadius: 9,
+  habitBubbleCircleActive: {
     backgroundColor: '#0A0A0A',
-    borderWidth: 1.5,
-    borderColor: '#FFFFFF',
-    alignItems: 'center',
-    justifyContent: 'center',
   },
-  bubbleAddCircle: {
-    width: 62,
-    height: 62,
-    borderRadius: 31,
-    backgroundColor: '#F5F4F0',
-    borderWidth: 1.5,
-    borderColor: '#E2E0D8',
-    borderStyle: 'dashed',
-    alignItems: 'center',
-    justifyContent: 'center',
+  habitBubbleCircleCharcoal: {
+    backgroundColor: '#262626',
   },
-  bubbleLabel: {
+  habitBubbleCircleSlate: {
+    backgroundColor: '#3F3F46',
+  },
+  habitBubbleCircleDark: {
+    backgroundColor: '#18181B',
+  },
+  habitBubbleCircleDone: {
+    backgroundColor: '#F3F4F6',
+    borderWidth: 1.8,
+    borderColor: '#0A0A0A',
+  },
+  habitBubbleCircleOutline: {
+    backgroundColor: '#F9FAFB',
+    borderWidth: 1.5,
+    borderColor: '#D1D5DB',
+  },
+  habitBubbleLabel: {
     fontFamily: fonts.cardSemiBold,
-    fontSize: 12.5,
-    lineHeight: 16,
-    color: '#18181B',
+    fontSize: 11.5,
+    lineHeight: 15,
+    color: '#0A0A0A',
     textAlign: 'center',
   },
-  bubbleLabelDone: {
+  habitBubbleLabelDone: {
+    color: '#6B7280',
     textDecorationLine: 'line-through',
-    color: '#8C8881',
   },
 
-  // Compact Filter Pills Row
-  filterRow: {
+  // Compact SHAPER Companion Bar
+  companionBar: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: 10,
+    backgroundColor: '#F9FAFB',
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    marginBottom: 12,
+  },
+  companionTitle: {
+    fontFamily: fonts.cardSemiBold,
+    fontSize: 13.5,
+    color: '#0A0A0A',
+  },
+  companionSub: {
+    fontFamily: fonts.bodyRegular,
+    fontSize: 12,
+    color: '#6B7280',
+    marginTop: 1,
+  },
+  missedPill: {
+    backgroundColor: '#0A0A0A',
+    paddingHorizontal: 9,
+    paddingVertical: 4,
+    borderRadius: 999,
+  },
+  missedPillText: {
+    fontFamily: fonts.cardSemiBold,
+    fontSize: 11,
+    color: '#FFFFFF',
+  },
+
+  // Category Filter Row
+  filterRow: {
     gap: 8,
-    paddingTop: 6,
     paddingBottom: 14,
   },
   filterPill: {
     paddingHorizontal: 13,
     paddingVertical: 6,
     borderRadius: radius.pill,
-    backgroundColor: '#F5F4F0',
+    backgroundColor: '#F3F4F6',
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
   },
   filterPillActive: {
-    backgroundColor: '#18181B',
+    backgroundColor: '#0A0A0A',
+    borderColor: '#0A0A0A',
   },
   filterText: {
     fontFamily: fonts.cardSemiBold,
     fontSize: 12.5,
-    color: '#71717A',
+    color: '#525252',
   },
   filterTextActive: {
     color: '#FFFFFF',
   },
-  healthChip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: radius.pill,
-    backgroundColor: '#EFF4F8',
-  },
-  healthChipText: {
-    fontFamily: fonts.cardSemiBold,
-    fontSize: 12.5,
-    color: TIMELINE_PALETTE.deepNavy,
-  },
 
-  // Banners
   section: {
     marginBottom: spacing.md,
   },
@@ -1156,68 +1191,42 @@ const styles = StyleSheet.create({
     color: colors.text,
     marginBottom: spacing.xs,
   },
-  missedBanner: {
+  insightCard: {
+    backgroundColor: '#F9FAFB',
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: colors.border,
+    padding: spacing.md,
+  },
+  insightHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    backgroundColor: '#FDF3F1',
-    borderRadius: radius.md,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    marginBottom: 12,
+    gap: spacing.sm,
+    marginBottom: 3,
   },
-  missedLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
+  insightTitle: {
+    ...typography.heading,
+    fontSize: 13.5,
+    color: colors.text,
     flex: 1,
   },
-  missedText: {
-    fontFamily: fonts.bodyRegular,
-    fontSize: 13,
-    color: '#44403C',
-    flex: 1,
-  },
-  missedBtn: {
-    backgroundColor: TIMELINE_PALETTE.coral,
-    paddingHorizontal: 11,
-    paddingVertical: 6,
-    borderRadius: radius.pill,
-  },
-  missedBtnText: {
-    fontFamily: fonts.cardSemiBold,
-    fontSize: 12,
-    color: '#FFFFFF',
-  },
-  insightBanner: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    backgroundColor: '#F4F6F9',
-    borderRadius: radius.md,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    marginBottom: 14,
-  },
-  insightBannerText: {
-    fontFamily: fonts.bodyRegular,
-    fontSize: 12.5,
-    color: '#334155',
-    flex: 1,
-    lineHeight: 17,
+  insightBody: {
+    ...typography.caption,
+    color: colors.textSecondary,
+    lineHeight: 18,
   },
 
-  // Vertical Proportional Timeline
-  timelineList: {
-    paddingTop: 4,
+  // Proportional Vertical Capsule Timeline Stream
+  timelineSection: {
+    marginTop: 2,
+    paddingBottom: 16,
   },
   timelineRow: {
     flexDirection: 'row',
     alignItems: 'center',
   },
   timeGutter: {
-    width: 48,
-    alignSelf: 'stretch',
+    width: 46,
     justifyContent: 'space-between',
     paddingVertical: 2,
     paddingRight: 6,
@@ -1225,77 +1234,153 @@ const styles = StyleSheet.create({
   timeText: {
     fontFamily: fonts.bodyRegular,
     fontSize: 12,
-    color: '#78716C',
+    color: '#6B7280',
   },
-  timeTextActiveNow: {
+  timeTextCurrent: {
     fontFamily: fonts.headingBold,
-    fontSize: 12,
+    fontSize: 12.5,
     color: '#0A0A0A',
   },
-  timeTextBottom: {
-    fontFamily: fonts.bodyRegular,
-    fontSize: 12,
-    color: '#78716C',
+  spineCol: {
+    width: 54,
+    alignItems: 'center',
   },
-  nodeCol: {
-    width: 62,
+  capsuleNode: {
+    width: 48,
+    borderRadius: 24,
     alignItems: 'center',
     justifyContent: 'center',
-    position: 'relative',
-    paddingVertical: 6,
   },
-  verticalConnectorLine: {
-    position: 'absolute',
-    top: 28,
-    bottom: -28,
+  spineConnector: {
     width: 2.5,
-    backgroundColor: '#D6D3CD',
-    zIndex: 0,
+    height: 18,
+    backgroundColor: '#D1D5DB',
   },
-  timelineNode: {
-    width: 56,
-    borderRadius: 28,
-    alignItems: 'center',
-    justifyContent: 'center',
-    zIndex: 2,
-    shadowColor: '#0F172A',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.08,
-    shadowRadius: 4,
-    elevation: 2,
-  },
-  timelineNodeDone: {
-    opacity: 0.72,
-  },
-  detailsCol: {
+  taskBodyCol: {
     flex: 1,
-    paddingLeft: 10,
+    paddingLeft: 12,
     paddingRight: 10,
+    paddingVertical: 10,
     justifyContent: 'center',
-    gap: 2,
   },
-  timelineMetaText: {
+  taskRangeMeta: {
     fontFamily: fonts.bodyRegular,
-    fontSize: 13.5,
-    color: '#78716C',
+    fontSize: 13,
+    color: '#6B7280',
+    marginBottom: 2,
   },
-  timelineTitleText: {
+  taskRangeMetaCurrent: {
+    fontFamily: fonts.cardSemiBold,
+    color: '#0A0A0A',
+  },
+  taskMainTitle: {
     fontFamily: fonts.headingBold,
-    fontSize: 18.5,
+    fontSize: 17.5,
     color: '#0A0A0A',
     letterSpacing: -0.3,
   },
-  timelineTitleTextDone: {
+  taskMainTitleDone: {
+    color: '#9CA3AF',
     textDecorationLine: 'line-through',
-    color: '#A8A29E',
+  },
+  taskNoteSub: {
+    fontFamily: fonts.bodyRegular,
+    fontSize: 12,
+    color: '#6B7280',
+    marginTop: 2,
+  },
+  rescheduleChip: {
+    alignSelf: 'flex-start',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: '#F3F4F6',
+    borderWidth: 1,
+    borderColor: '#0A0A0A',
+    borderRadius: 999,
+    paddingHorizontal: 9,
+    paddingVertical: 3,
+    marginTop: 6,
+  },
+  rescheduleChipText: {
+    fontFamily: fonts.cardSemiBold,
+    fontSize: 11,
+    color: '#0A0A0A',
   },
   radioCircle: {
     width: 26,
     height: 26,
     borderRadius: 13,
     borderWidth: 2.2,
+    borderColor: '#0A0A0A',
     alignItems: 'center',
     justifyContent: 'center',
     marginLeft: 4,
+  },
+  radioCircleDone: {
+    backgroundColor: '#0A0A0A',
+    borderColor: '#0A0A0A',
+  },
+
+  // Empty Timeline State
+  emptyCard: {
+    alignItems: 'center',
+    paddingVertical: spacing.xl,
+    paddingHorizontal: spacing.md,
+    backgroundColor: '#F9FAFB',
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+    marginTop: 6,
+  },
+  emptyTitle: {
+    fontFamily: fonts.headingBold,
+    fontSize: 17,
+    color: '#0A0A0A',
+    marginTop: 6,
+  },
+  emptySub: {
+    fontFamily: fonts.bodyRegular,
+    fontSize: 13,
+    lineHeight: 19,
+    color: '#6B7280',
+    textAlign: 'center',
+    marginTop: 4,
+  },
+  emptyActionsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    marginTop: 14,
+  },
+  primaryEmptyBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    backgroundColor: '#0A0A0A',
+    paddingHorizontal: 14,
+    paddingVertical: 9,
+    borderRadius: 999,
+  },
+  primaryEmptyBtnText: {
+    fontFamily: fonts.cardSemiBold,
+    fontSize: 13,
+    color: '#FFFFFF',
+  },
+  secondaryEmptyBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1.5,
+    borderColor: '#0A0A0A',
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: 999,
+  },
+  secondaryEmptyBtnText: {
+    fontFamily: fonts.cardSemiBold,
+    fontSize: 13,
+    color: '#0A0A0A',
   },
 });
