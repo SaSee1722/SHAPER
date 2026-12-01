@@ -1193,8 +1193,8 @@ export function TodayScreen() {
 
                 return (
                   <View key={task.id} style={styles.timelineRow}>
-                    {/* 1. LEFT TIME GUTTER */}
-                    <View style={[styles.timeGutter, { minHeight: capsuleHeight + (isLast ? 4 : 26) }]}>
+                    {/* 1. LEFT TIME GUTTER (pinned to capsule height) */}
+                    <View style={[styles.timeGutter, { height: capsuleHeight }]}>
                       {showStartLabel ? (
                         <Text style={styles.timeText}>{startHHMM}</Text>
                       ) : (
@@ -1206,7 +1206,7 @@ export function TodayScreen() {
                       <Text style={styles.timeText}>{endHHMM}</Text>
                     </View>
 
-                    {/* 2. CENTER STATIC CAPSULE NODE & FLOWING CONNECTOR PIPE */}
+                    {/* 2. CENTER LIQUID CAPSULE NODE & FULL-HEIGHT CONNECTING PIPE */}
                     <View style={styles.spineCol}>
                       <LiquidCapsuleNode
                         clipId={`capsuleClip-${task.id}`}
@@ -1674,13 +1674,13 @@ const styles = StyleSheet.create({
   },
   timelineRow: {
     flexDirection: 'row',
-    alignItems: 'flex-start',
+    alignItems: 'stretch',
   },
   timeGutter: {
     width: 46,
     justifyContent: 'space-between',
     paddingTop: 2,
-    paddingBottom: 22,
+    paddingBottom: 2,
     paddingRight: 6,
   },
   timeText: {
@@ -1696,11 +1696,13 @@ const styles = StyleSheet.create({
   spineCol: {
     width: 54,
     alignItems: 'center',
+    alignSelf: 'stretch',
   },
   capsulePressable: {
     position: 'relative',
     alignItems: 'center',
     justifyContent: 'center',
+    zIndex: 2,
   },
   capsuleIconOverlay: {
     position: 'absolute',
@@ -1714,10 +1716,13 @@ const styles = StyleSheet.create({
   iconStrokeLayer: {
     position: 'absolute',
   },
-  // Vertical Connector Pipe that fills from top to bottom with black liquid
+  // Vertical Connector Pipe stretched across the entire gap between adjacent habit capsules
   spineConnectorTrack: {
     width: 3.5,
-    height: 24,
+    flex: 1,
+    minHeight: 22,
+    marginVertical: -1,
+    zIndex: 1,
     backgroundColor: '#E5E7EB',
     overflow: 'hidden',
     justifyContent: 'flex-start',
