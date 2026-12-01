@@ -15,6 +15,7 @@ import {
   listUnresolvedPastTasks,
   setSetting,
   setTaskStatus,
+  updateHealthProfile,
   updateInsightStatus,
   updateTaskFields,
   updateUserProfile,
@@ -22,7 +23,10 @@ import {
 import { type BackendHealth, checkBackendHealth } from '@/services/ai/client';
 import {
   type ReportsBundle,
+  type StreakSummary,
+  activateStreakFreeze,
   computeReportsBundle,
+  computeStreakSummary,
   recomputeDailyReport,
   refreshProactiveInsights,
 } from '@/services/analytics/analyticsService';
@@ -82,6 +86,7 @@ interface AppState {
   todayHealthLogs: HealthLog[];
   healthGuidance: HealthGuidanceSummary | null;
   reports: ReportsBundle | null;
+  streak: StreakSummary | null;
   roadmaps: { roadmap: LearningRoadmap; items: RoadmapItem[] }[];
   todayReview: DailyReview | null;
   backendHealth: BackendHealth | null;
@@ -115,6 +120,11 @@ interface AppState {
   rejectProposal: (id: string) => Promise<void>;
 
   setPendingAssistantPrompt: (p: AppState['pendingAssistantPrompt']) => void;
+  updateProfileDetails: (
+    userPatch: Partial<UserProfile>,
+    healthPatch?: Partial<HealthProfile>
+  ) => Promise<void>;
+  protectStreakWithFreeze: (date?: ISODate) => Promise<boolean>;
   reopenOnboarding: () => Promise<void>;
 }
 
@@ -135,6 +145,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   todayHealthLogs: [],
   healthGuidance: null,
   reports: null,
+  streak: null,
   roadmaps: [],
   todayReview: null,
   backendHealth: null,
@@ -187,6 +198,7 @@ export const useAppStore = create<AppState>((set, get) => ({
       todayHealthLogs,
       healthGuidance,
       reports,
+      streak,
       rawRoadmaps,
       todayReview,
     ] = await Promise.all([
@@ -201,6 +213,7 @@ export const useAppStore = create<AppState>((set, get) => ({
       listHealthLogsInRange(todayDate, todayDate),
       buildHealthGuidance(),
       computeReportsBundle(),
+      computeStreakSummary(),
       listRoadmaps(),
       getDailyReview(todayDate),
     ]);
@@ -228,6 +241,7 @@ export const useAppStore = create<AppState>((set, get) => ({
       todayHealthLogs,
       healthGuidance,
       reports,
+      streak,
       roadmaps,
       todayReview,
     });
@@ -322,6 +336,23 @@ export const useAppStore = create<AppState>((set, get) => ({
   },
 
   setPendingAssistantPrompt: (pendingAssistantPrompt) => set({ pendingAssistantPrompt }),
+
+  updateProfileDetails: async (userPatch, healthPatch) => {
+    await updateUserProfile(userPatch);
+    if (healthPatch) {
+      await updateHealthProfile(healthPatch);
+    }
+    await refreshProactiveInsights();
+    await get().refreshAll();
+  },
+
+  protectStreakWithFreeze: async (date) => {
+    const ok = await activateStreakFreeze(date);
+    if (ok) {
+      await get().refreshAll();
+    }
+    return ok;
+  },
 
   reopenOnboarding: async () => {
     await updateUserProfile({ onboardingCompleted: false, onboardingPhase: 'basic' });

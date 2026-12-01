@@ -1,6 +1,7 @@
 import {
   getEducationProfile,
   getHealthProfile,
+  getSetting,
   getUserProfile,
   getWorkProfile,
   listGoals,
@@ -11,6 +12,7 @@ import {
   listTasksByDate,
   listTasksInRange,
   saveDailyReport,
+  setSetting,
   upsertInsightByDedupeKey,
 } from '@/database/repositories';
 import { computeFreeSlots } from '@/services/scheduling/planner';
@@ -26,11 +28,12 @@ import {
   addDays,
   dateRange,
   formatShortDate,
+  parseISODate,
   periodOf,
   today,
   weekdayShort,
 } from '@/utils/date';
-import { nowISO, round } from '@/utils/misc';
+import { nowISO, round, safeJsonParse } from '@/utils/misc';
 
 export interface ReportsBundle {
   rangeDays: number;
@@ -501,4 +504,179 @@ function catLabel(c: Category): string {
     case 'habits': return 'Personal Habits';
     case 'goals': return 'Personal Goals';
   }
+}
+
+export type StreakDayStatus = 'completed' | 'frozen' | 'partial' | 'missed' | 'today_open' | 'empty';
+
+export interface StreakDayEntry {
+  iso: ISODate;
+  dayNum: number;
+  shortDay: string;
+  status: StreakDayStatus;
+  completed: number;
+  total: number;
+  pct: number;
+}
+
+export interface StreakSummary {
+  currentStreakDays: number;
+  longestStreakDays: number;
+  status: 'protected_today' | 'at_risk' | 'broken';
+  activeDays30d: number;
+  todayCompleted: number;
+  todayTotal: number;
+  todayPct: number;
+  freezesAvailable: number;
+  frozenDates: ISODate[];
+  canFreezeYesterday: boolean;
+  last14Days: StreakDayEntry[];
+}
+
+const STREAK_FREEZE_SETTING_KEY = 'streak_freeze_dates_json';
+
+async function getStoredFreezeDates(): Promise<ISODate[]> {
+  const raw = await getSetting(STREAK_FREEZE_SETTING_KEY);
+  const parsed = safeJsonParse<unknown>(raw, []);
+  if (!Array.isArray(parsed)) return [];
+  return parsed.filter((x): x is ISODate => typeof x === 'string');
+}
+
+/** Computes real 90-day streak maintenance metrics grounded in SQLite tasks and freezes. */
+export async function computeStreakSummary(): Promise<StreakSummary> {
+  const todayIso = today();
+  const start90 = addDays(todayIso, -89);
+  const [tasks90, frozenDates] = await Promise.all([
+    listTasksInRange(start90, todayIso),
+    getStoredFreezeDates(),
+  ]);
+
+  const byDate: Record<ISODate, { total: number; completed: number }> = {};
+  for (const t of tasks90) {
+    if (!byDate[t.date]) byDate[t.date] = { total: 0, completed: 0 };
+    byDate[t.date].total += 1;
+    if (t.status === 'completed') byDate[t.date].completed += 1;
+  }
+
+  const frozenSet = new Set(frozenDates);
+  const isQualifying = (d: ISODate): boolean => {
+    if (frozenSet.has(d)) return true;
+    const stats = byDate[d];
+    if (!stats || stats.total === 0) return false;
+    return stats.completed >= 1 && stats.completed / stats.total >= 0.5;
+  };
+
+  // Walk all 90 days for longest streak & total qualifying days
+  const all90 = dateRange(start90, todayIso);
+  let longest = 0;
+  let run = 0;
+  let totalNaturalActiveDays = 0;
+  let activeDays30d = 0;
+  const start30 = addDays(todayIso, -29);
+
+  for (const d of all90) {
+    const stats = byDate[d];
+    const naturalOk = Boolean(stats && stats.total > 0 && stats.completed >= 1 && stats.completed / stats.total >= 0.5);
+    if (naturalOk) totalNaturalActiveDays += 1;
+    if (isQualifying(d)) {
+      run += 1;
+      if (run > longest) longest = run;
+      if (d >= start30) activeDays30d += 1;
+    } else {
+      run = 0;
+    }
+  }
+
+  // Current streak: either includes today if already qualifying, or ends at yesterday (at_risk)
+  const todayOk = isQualifying(todayIso);
+  const yesterdayIso = addDays(todayIso, -1);
+  const yesterdayOk = isQualifying(yesterdayIso);
+
+  let currentStreakDays = 0;
+  let status: StreakSummary['status'] = 'broken';
+
+  if (todayOk) {
+    status = 'protected_today';
+    let cursor = todayIso;
+    while (cursor >= start90 && isQualifying(cursor)) {
+      currentStreakDays += 1;
+      cursor = addDays(cursor, -1);
+    }
+  } else if (yesterdayOk) {
+    status = 'at_risk';
+    let cursor = yesterdayIso;
+    while (cursor >= start90 && isQualifying(cursor)) {
+      currentStreakDays += 1;
+      cursor = addDays(cursor, -1);
+    }
+  }
+
+  // User starts with 1 free shield and earns 1 additional shield per 7 natural qualifying days
+  const earnedFreezes = 1 + Math.floor(totalNaturalActiveDays / 7);
+  const freezesAvailable = Math.max(0, earnedFreezes - frozenDates.length);
+
+  const yStats = byDate[yesterdayIso] ?? { total: 0, completed: 0 };
+  const dayBeforeYesterdayOk = isQualifying(addDays(todayIso, -2));
+  const canFreezeYesterday =
+    freezesAvailable > 0 &&
+    !yesterdayOk &&
+    (yStats.total > 0 || dayBeforeYesterdayOk);
+
+  const tStats = byDate[todayIso] ?? { total: 0, completed: 0 };
+  const todayPct = tStats.total > 0 ? Math.round((tStats.completed / tStats.total) * 100) : 0;
+
+  const last14 = dateRange(addDays(todayIso, -13), todayIso).map((iso): StreakDayEntry => {
+    const st = byDate[iso] ?? { total: 0, completed: 0 };
+    const pct = st.total > 0 ? Math.round((st.completed / st.total) * 100) : 0;
+    const isFrozen = frozenSet.has(iso);
+    const ok = st.total > 0 && st.completed >= 1 && st.completed / st.total >= 0.5;
+
+    let dayStatus: StreakDayStatus;
+    if (ok) {
+      dayStatus = 'completed';
+    } else if (isFrozen) {
+      dayStatus = 'frozen';
+    } else if (iso === todayIso) {
+      dayStatus = 'today_open';
+    } else if (st.total === 0) {
+      dayStatus = 'empty';
+    } else if (st.completed > 0) {
+      dayStatus = 'partial';
+    } else {
+      dayStatus = 'missed';
+    }
+
+    return {
+      iso,
+      dayNum: parseISODate(iso).getDate(),
+      shortDay: weekdayShort(iso),
+      status: dayStatus,
+      completed: st.completed,
+      total: st.total,
+      pct,
+    };
+  });
+
+  return {
+    currentStreakDays,
+    longestStreakDays: longest,
+    status,
+    activeDays30d,
+    todayCompleted: tStats.completed,
+    todayTotal: tStats.total,
+    todayPct,
+    freezesAvailable,
+    frozenDates,
+    canFreezeYesterday,
+    last14Days: last14,
+  };
+}
+
+/** Applies a streak shield to a date (defaulting to yesterday) if a shield is available. */
+export async function activateStreakFreeze(dateIso: ISODate = addDays(today(), -1)): Promise<boolean> {
+  const summary = await computeStreakSummary();
+  if (summary.freezesAvailable <= 0) return false;
+  if (summary.frozenDates.includes(dateIso)) return true;
+  const next = [...summary.frozenDates, dateIso];
+  await setSetting(STREAK_FREEZE_SETTING_KEY, JSON.stringify(next));
+  return true;
 }

@@ -17,6 +17,7 @@ const TAB_META: Record<
   index: { label: 'TODAY', icon: 'grid-outline', activeIcon: 'grid' },
   arise: { label: 'ARISE', icon: 'flash-outline', activeIcon: 'flash' },
   reports: { label: 'REPORT', icon: 'stats-chart-outline', activeIcon: 'stats-chart' },
+  profile: { label: 'PROFILE', icon: 'person-outline', activeIcon: 'person' },
   assistant: { label: 'AI', icon: 'chatbubble-outline', activeIcon: 'chatbubble' },
 };
 
@@ -32,6 +33,7 @@ export default function TabsLayout() {
       <Tabs.Screen name="index" options={{ title: 'Today' }} />
       <Tabs.Screen name="arise" options={{ title: 'Arise' }} />
       <Tabs.Screen name="reports" options={{ title: 'Reports' }} />
+      <Tabs.Screen name="profile" options={{ title: 'Profile' }} />
       <Tabs.Screen name="assistant" options={{ title: 'Assistant' }} />
     </Tabs>
   );
@@ -107,11 +109,13 @@ function TactileKeycapBar({ state, navigateToTab, insets }: TabBarProps) {
                     {/* Center icon + label */}
                     <Ionicons
                       name={isFocused ? meta.activeIcon : meta.icon}
-                      size={16}
+                      size={15}
                       color={isFocused ? '#0A0A0A' : '#2C3340'}
                     />
                     <Text
                       numberOfLines={1}
+                      adjustsFontSizeToFit
+                      minimumFontScale={0.78}
                       style={[
                         styles.keyLabel,
                         isFocused && styles.keyLabelActive,
@@ -144,7 +148,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#E3E6EC',
     borderTopWidth: 1.5,
     borderTopColor: '#C8CDD8',
-    paddingHorizontal: 12,
+    paddingHorizontal: 10,
     paddingTop: 10,
     shadowColor: '#0F172A',
     shadowOffset: { width: 0, height: -4 },
@@ -158,7 +162,7 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: 6,
   },
   // Recessed dark mechanical socket well
   keyWell: {
@@ -222,7 +226,7 @@ const styles = StyleSheet.create({
     borderLeftColor: '#FFFFFF',
     borderRightColor: '#E2E6EE',
     borderBottomColor: '#D5DAE4',
-    paddingHorizontal: 6,
+    paddingHorizontal: 4,
     paddingTop: 5,
     paddingBottom: 5,
     alignItems: 'center',
@@ -259,9 +263,9 @@ const styles = StyleSheet.create({
     elevation: 4,
   },
   keyLabel: {
-    fontSize: 9.5,
+    fontSize: 8.5,
     fontFamily: 'SpaceGrotesk_700Bold', fontWeight: '800',
-    letterSpacing: 0.7,
+    letterSpacing: 0.4,
     color: '#2C3340',
   },
   keyLabelActive: {
