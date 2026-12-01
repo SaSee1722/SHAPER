@@ -143,6 +143,75 @@ function clamp01(v: number): number {
   return Math.max(0, Math.min(1, v));
 }
 
+/** Exact radial distance from capsule center to the rounded outer border along angle theta. */
+function getCapsuleEdgeRadius(theta: number, halfW: number, halfH: number): number {
+  const sCenter = Math.max(0, halfH - halfW);
+  if (sCenter <= 0.01) return halfW;
+
+  const ux = Math.cos(theta);
+  const uy = Math.sin(theta);
+
+  if (Math.abs(ux) > 1e-4) {
+    const tSide = halfW / Math.abs(ux);
+    if (Math.abs(uy) * tSide <= sCenter) {
+      return tSide;
+    }
+  }
+
+  const yc = (uy >= 0 ? 1 : -1) * sCenter;
+  const dot = uy * yc;
+  const disc = Math.max(0, dot * dot - (yc * yc - halfW * halfW));
+  return dot + Math.sqrt(disc);
+}
+
+/**
+ * Builds a smooth closed spline representing the shrinking white inner void
+ * as liquid ink creeps inward from the entire 360-degree outer edge toward the center.
+ */
+function buildVenomCenterPath(
+  w: number,
+  height: number,
+  progress: number,
+  animPhase: number
+): string {
+  const cx = w / 2;
+  const cy = height / 2;
+  const halfW = w / 2 - 1;
+  const halfH = height / 2 - 1;
+  const steps = 28;
+  const baseScale = 1 - progress;
+  const envelope = Math.sin(Math.PI * progress);
+
+  const pts: { x: number; y: number }[] = [];
+  for (let i = 0; i < steps; i++) {
+    const theta = (i / steps) * Math.PI * 2;
+    const edgeR = getCapsuleEdgeRadius(theta, halfW, halfH);
+    const ripple =
+      0.065 * Math.sin(3 * theta + animPhase) +
+      0.042 * Math.cos(5 * theta - 1.35 * animPhase) +
+      0.024 * Math.sin(7 * theta + 0.8 * animPhase);
+    const r = edgeR * clamp01(baseScale + envelope * ripple);
+    pts.push({
+      x: cx + Math.cos(theta) * r,
+      y: cy + Math.sin(theta) * r,
+    });
+  }
+
+  const mid = (a: { x: number; y: number }, b: { x: number; y: number }) => ({
+    x: (a.x + b.x) / 2,
+    y: (a.y + b.y) / 2,
+  });
+
+  const firstMid = mid(pts[steps - 1], pts[0]);
+  let d = `M ${firstMid.x.toFixed(2)} ${firstMid.y.toFixed(2)}`;
+  for (let i = 0; i < steps; i++) {
+    const p = pts[i];
+    const nextMid = mid(p, pts[(i + 1) % steps]);
+    d += ` Q ${p.x.toFixed(2)} ${p.y.toFixed(2)} ${nextMid.x.toFixed(2)} ${nextMid.y.toFixed(2)}`;
+  }
+  return `${d} Z`;
+}
+
 /**
  * Renders a previous date's completion status as a static partially-filled
  * circle matching that day's completed-task percentage (not the upcoming icon cluster).
@@ -240,10 +309,11 @@ function PastDayStatusCircle({
 }
 
 /**
- * Renders the proportional capsule node that starts pure white (#FFFFFF),
- * fills statically from top to bottom (0% -> 100%) with black ink (#0A0A0A)
- * during its scheduled time window, turns emerald green (#00C853) when checked
- * as completed, and turns red (#EF4444) at the end of the day if uncompleted.
+ * Renders the proportional capsule/circle node that starts white (#FFFFFF),
+ * animates subtle liquid ink creeping inward from the entire outer perimeter
+ * toward the center like smoothly spreading venom during the scheduled window,
+ * turns emerald green (#00C853) when checked off, and turns red (#EF4444) at
+ * the end of the day if uncompleted. Keeps the white icon visible at all times.
  */
 function LiquidCapsuleNode({
   clipId,
@@ -265,7 +335,7 @@ function LiquidCapsuleNode({
   const w = 48;
   const rx = 24;
 
-  // Determine active static fill color and vertical fill depth
+  // Determine active liquid color and progress
   let liquidColor = COLOR_BLACK_INK;
   let effectiveProgress = clamp01(fillProgress);
 
@@ -277,15 +347,30 @@ function LiquidCapsuleNode({
     effectiveProgress = 1;
   }
 
+  const isAnimatingVenom =
+    !isDone && !isIncompleteRed && effectiveProgress > 0.001 && effectiveProgress < 0.999;
+
+  const [venomPhase, setVenomPhase] = useState(0);
+
+  useEffect(() => {
+    if (!isAnimatingVenom) return;
+    const id = setInterval(() => {
+      setVenomPhase((prev) => (prev + 0.14) % (Math.PI * 200));
+    }, 42);
+    return () => clearInterval(id);
+  }, [isAnimatingVenom]);
+
   const borderColor = isDone
     ? COLOR_GREEN_DONE
     : isIncompleteRed
       ? COLOR_RED_MISSED
       : COLOR_BLACK_INK;
 
-  const fillHeight = effectiveProgress * height;
-  // Icon turns white once the static fill covers at least half the capsule
-  const iconColor = effectiveProgress >= 0.48 ? COLOR_WHITE : COLOR_BLACK_INK;
+  const centerVoidPath = isAnimatingVenom
+    ? buildVenomCenterPath(w, height, effectiveProgress, venomPhase)
+    : '';
+
+  const showIconOutline = !isDone && !isIncompleteRed && effectiveProgress < 0.98;
 
   return (
     <Pressable
@@ -299,25 +384,38 @@ function LiquidCapsuleNode({
           </ClipPath>
         </Defs>
 
-        {/* Pure White Capsule Base */}
-        <Rect
-          x="1"
-          y="1"
-          width={w - 2}
-          height={height - 2}
-          rx={rx - 1}
-          ry={rx - 1}
-          fill={COLOR_WHITE}
-        />
-
-        {/* Static Liquid Fill (Black Ink -> Green when Done -> Red when Uncompleted) */}
-        {effectiveProgress > 0.001 ? (
+        {effectiveProgress <= 0.001 ? (
+          /* Pure White Base before start time */
           <Rect
-            x="0"
-            y="0"
-            width={w}
-            height={fillHeight}
+            x="1"
+            y="1"
+            width={w - 2}
+            height={height - 2}
+            rx={rx - 1}
+            ry={rx - 1}
+            fill={COLOR_WHITE}
+          />
+        ) : (
+          /* Outer Liquid Venom Fill converging inward from entire outer edge */
+          <Rect
+            x="1"
+            y="1"
+            width={w - 2}
+            height={height - 2}
+            rx={rx - 1}
+            ry={rx - 1}
             fill={liquidColor}
+          />
+        )}
+
+        {/* Shrinking white inner center void leaving perimeter-to-center liquid fill */}
+        {centerVoidPath ? (
+          <Path
+            d={centerVoidPath}
+            fill={COLOR_WHITE}
+            stroke={liquidColor}
+            strokeOpacity={0.25}
+            strokeWidth="2.8"
             clipPath={`url(#${clipId})`}
           />
         ) : null}
@@ -336,8 +434,37 @@ function LiquidCapsuleNode({
         />
       </Svg>
 
+      {/* Always-visible centered white icon above the liquid animation */}
       <View style={styles.capsuleIconOverlay} pointerEvents="none">
-        <Ionicons name={iconName} size={22} color={iconColor} />
+        {showIconOutline ? (
+          <>
+            <Ionicons
+              name={iconName}
+              size={22}
+              color={COLOR_BLACK_INK}
+              style={[styles.iconStrokeLayer, { transform: [{ translateX: -1.1 }, { translateY: 0 }] }]}
+            />
+            <Ionicons
+              name={iconName}
+              size={22}
+              color={COLOR_BLACK_INK}
+              style={[styles.iconStrokeLayer, { transform: [{ translateX: 1.1 }, { translateY: 0 }] }]}
+            />
+            <Ionicons
+              name={iconName}
+              size={22}
+              color={COLOR_BLACK_INK}
+              style={[styles.iconStrokeLayer, { transform: [{ translateX: 0 }, { translateY: -1.1 }] }]}
+            />
+            <Ionicons
+              name={iconName}
+              size={22}
+              color={COLOR_BLACK_INK}
+              style={[styles.iconStrokeLayer, { transform: [{ translateX: 0 }, { translateY: 1.1 }] }]}
+            />
+          </>
+        ) : null}
+        <Ionicons name={iconName} size={22} color={COLOR_WHITE} />
       </View>
     </Pressable>
   );
@@ -1583,6 +1710,9 @@ const styles = StyleSheet.create({
     left: 0,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  iconStrokeLayer: {
+    position: 'absolute',
   },
   // Vertical Connector Pipe that fills from top to bottom with black liquid
   spineConnectorTrack: {
