@@ -776,7 +776,24 @@ export function TodayScreen() {
             showsHorizontalScrollIndicator={false}
             contentContainerStyle={styles.bubbleDockRow}
           >
-            {/* 1. Hydrate */}
+            {/* 1. New Activity */}
+            <Pressable
+              onPress={() => {
+                triggerHaptic();
+                setEditingTask(null);
+                setEditorVisible(true);
+              }}
+              style={styles.habitBubbleItem}
+            >
+              <View style={[styles.habitBubbleCircle, styles.habitBubbleCircleWhite]}>
+                <Ionicons name="add" size={23} color={COLOR_BLACK_INK} />
+              </View>
+              <Text numberOfLines={2} style={styles.habitBubbleLabel}>
+                {'New\nActivity'}
+              </Text>
+            </Pressable>
+
+            {/* 2. Hydrate */}
             <Pressable
               onPress={() => {
                 triggerHaptic();
@@ -804,20 +821,23 @@ export function TodayScreen() {
               </Text>
             </Pressable>
 
-            {/* 2. Structure Tomorrow */}
+            {/* 3. Log Health */}
             <Pressable
-              onPress={handleStructureTomorrow}
+              onPress={() => {
+                triggerHaptic();
+                setHealthModalVisible(true);
+              }}
               style={styles.habitBubbleItem}
             >
               <View style={[styles.habitBubbleCircle, styles.habitBubbleCircleWhite]}>
-                <Ionicons name="checkmark-circle-outline" size={22} color={COLOR_BLACK_INK} />
+                <Ionicons name="pulse-outline" size={21} color={COLOR_BLACK_INK} />
               </View>
               <Text numberOfLines={2} style={styles.habitBubbleLabel}>
-                {'Structure\nTomorrow'}
+                {'Log\nHealth'}
               </Text>
             </Pressable>
 
-            {/* 3. Evening Review */}
+            {/* 4. Evening Review */}
             <Pressable
               onPress={handleStartReview}
               style={styles.habitBubbleItem}
@@ -843,36 +863,16 @@ export function TodayScreen() {
               </Text>
             </Pressable>
 
-            {/* 4. Log Health */}
+            {/* 5. Structure Tomorrow */}
             <Pressable
-              onPress={() => {
-                triggerHaptic();
-                setHealthModalVisible(true);
-              }}
+              onPress={handleStructureTomorrow}
               style={styles.habitBubbleItem}
             >
               <View style={[styles.habitBubbleCircle, styles.habitBubbleCircleWhite]}>
-                <Ionicons name="pulse-outline" size={21} color={COLOR_BLACK_INK} />
+                <Ionicons name="checkmark-circle-outline" size={22} color={COLOR_BLACK_INK} />
               </View>
               <Text numberOfLines={2} style={styles.habitBubbleLabel}>
-                {'Log\nHealth'}
-              </Text>
-            </Pressable>
-
-            {/* 5. New Activity */}
-            <Pressable
-              onPress={() => {
-                triggerHaptic();
-                setEditingTask(null);
-                setEditorVisible(true);
-              }}
-              style={styles.habitBubbleItem}
-            >
-              <View style={[styles.habitBubbleCircle, styles.habitBubbleCircleWhite]}>
-                <Ionicons name="add" size={23} color={COLOR_BLACK_INK} />
-              </View>
-              <Text numberOfLines={2} style={styles.habitBubbleLabel}>
-                {'New\nActivity'}
+                {'Structure\nTomorrow'}
               </Text>
             </Pressable>
           </ScrollView>
