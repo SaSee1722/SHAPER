@@ -475,7 +475,6 @@ export function TodayScreen() {
     user,
     tasks,
     missedTasks,
-    insights,
     pendingProposals,
     healthGuidance,
     todayReview,
@@ -487,7 +486,6 @@ export function TodayScreen() {
     addTask,
     editTask,
     changeTaskStatus,
-    dismissInsight,
     recordWater,
     recordSleep,
     recordExercise,
@@ -1073,28 +1071,6 @@ export function TodayScreen() {
             </View>
           ) : null}
 
-          {/* Proactive AI Insights */}
-          {insights.length > 0 ? (
-            <View style={styles.section}>
-              {insights.slice(0, 1).map((ins) => (
-                <View key={ins.id} style={styles.insightCard}>
-                  <View style={styles.insightHeader}>
-                    <Ionicons
-                      name={ins.type === 'warning' ? 'alert-circle-outline' : 'bulb-outline'}
-                      size={16}
-                      color={colors.text}
-                    />
-                    <Text style={styles.insightTitle}>{ins.title}</Text>
-                    <Pressable onPress={() => dismissInsight(ins.id)} hitSlop={8}>
-                      <Ionicons name="close" size={16} color={colors.textTertiary} />
-                    </Pressable>
-                  </View>
-                  <Text style={styles.insightBody}>{ins.body}</Text>
-                </View>
-              ))}
-            </View>
-          ) : null}
-
           {/* =============================================================== */}
           {/* LIQUID BLACK-INK CAPSULE TIMELINE STREAM                        */}
           {/* =============================================================== */}
@@ -1641,30 +1617,6 @@ const styles = StyleSheet.create({
     ...typography.heading,
     color: colors.text,
     marginBottom: spacing.xs,
-  },
-  insightCard: {
-    backgroundColor: '#F9FAFB',
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.border,
-    padding: spacing.md,
-  },
-  insightHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    marginBottom: 3,
-  },
-  insightTitle: {
-    ...typography.heading,
-    fontSize: 13.5,
-    color: colors.text,
-    flex: 1,
-  },
-  insightBody: {
-    ...typography.caption,
-    color: colors.textSecondary,
-    lineHeight: 18,
   },
 
   // Liquid Black-Ink Capsule Timeline Stream
