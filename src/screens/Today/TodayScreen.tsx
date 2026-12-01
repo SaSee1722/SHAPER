@@ -13,7 +13,8 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import Svg, { ClipPath, Defs, Path, Rect } from 'react-native-svg';
+import Svg, { Circle, ClipPath, Defs, Path, Rect } from 'react-native-svg';
+import { listTasksInRange } from '@/database/repositories';
 import {
   CATEGORIES,
   CATEGORY_ORDER,
@@ -144,8 +145,104 @@ function clamp01(v: number): number {
 }
 
 /**
+ * Renders a previous date's completion status as a static partially-filled
+ * circle matching that day's completed-task percentage (not the upcoming icon cluster).
+ */
+function PastDayStatusCircle({
+  clipId,
+  total,
+  completed,
+}: {
+  clipId: string;
+  total: number;
+  completed: number;
+}) {
+  const size = 18;
+  const center = size / 2;
+  const r = 7.4;
+
+  if (total <= 0) {
+    return (
+      <Svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
+        <Circle
+          cx={center}
+          cy={center}
+          r={r}
+          fill="#F9FAFB"
+          stroke="#D1D5DB"
+          strokeWidth="1.4"
+        />
+      </Svg>
+    );
+  }
+
+  const pct = clamp01(completed / total);
+  if (pct >= 1) {
+    return (
+      <Svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
+        <Circle
+          cx={center}
+          cy={center}
+          r={r}
+          fill={COLOR_GREEN_DONE}
+          stroke={COLOR_GREEN_DONE}
+          strokeWidth="1.4"
+        />
+        <Path
+          d="M 5.4 9.3 L 7.8 11.6 L 12.6 6.6"
+          fill="none"
+          stroke={COLOR_WHITE}
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </Svg>
+    );
+  }
+
+  const innerDiameter = r * 2;
+  const topY = center - r;
+  const fillH = innerDiameter * pct;
+  const fillY = topY + (innerDiameter - fillH);
+
+  return (
+    <Svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
+      <Defs>
+        <ClipPath id={clipId}>
+          <Circle cx={center} cy={center} r={r} />
+        </ClipPath>
+      </Defs>
+
+      {/* Incomplete portion background */}
+      <Circle cx={center} cy={center} r={r} fill="#FEE2E2" />
+
+      {/* Completed percentage static fill from bottom up */}
+      {pct > 0 ? (
+        <Rect
+          x={center - r}
+          y={fillY}
+          width={innerDiameter}
+          height={fillH}
+          fill={COLOR_GREEN_DONE}
+          clipPath={`url(#${clipId})`}
+        />
+      ) : null}
+
+      <Circle
+        cx={center}
+        cy={center}
+        r={r}
+        fill="none"
+        stroke={COLOR_RED_MISSED}
+        strokeWidth="1.5"
+      />
+    </Svg>
+  );
+}
+
+/**
  * Renders the proportional capsule node that starts pure white (#FFFFFF),
- * fills from top to bottom (0% -> 100%) with rippling black ink (#0A0A0A)
+ * fills statically from top to bottom (0% -> 100%) with black ink (#0A0A0A)
  * during its scheduled time window, turns emerald green (#00C853) when checked
  * as completed, and turns red (#EF4444) at the end of the day if uncompleted.
  */
@@ -155,7 +252,6 @@ function LiquidCapsuleNode({
   fillProgress,
   isDone,
   isIncompleteRed,
-  wavePhase,
   iconName,
   onPress,
 }: {
@@ -164,14 +260,13 @@ function LiquidCapsuleNode({
   fillProgress: number;
   isDone: boolean;
   isIncompleteRed: boolean;
-  wavePhase: number;
   iconName: keyof typeof Ionicons.glyphMap;
   onPress: () => void;
 }) {
   const w = 48;
   const rx = 24;
 
-  // Determine active fill color and vertical fill depth
+  // Determine active static fill color and vertical fill depth
   let liquidColor = COLOR_BLACK_INK;
   let effectiveProgress = clamp01(fillProgress);
 
@@ -190,28 +285,7 @@ function LiquidCapsuleNode({
       : COLOR_BLACK_INK;
 
   const fillHeight = effectiveProgress * height;
-  const isPartiallyFlowing =
-    !isDone && !isIncompleteRed && effectiveProgress > 0.01 && effectiveProgress < 0.99;
-
-  // Build a smooth liquid wave path at the bottom leading edge of the pouring black ink
-  const waveAmp = isPartiallyFlowing ? 3.2 : 0;
-  const phaseShift = Math.sin(wavePhase) * waveAmp;
-  const phaseCos = Math.cos(wavePhase) * waveAmp;
-  const yEdge = fillHeight;
-  const liquidPath =
-    effectiveProgress <= 0.001
-      ? ''
-      : effectiveProgress >= 0.999
-        ? `M 0 0 H ${w} V ${height} H 0 Z`
-        : `M 0 0 H ${w} V ${yEdge.toFixed(1)} ` +
-          `C ${(w * 0.75).toFixed(1)} ${(yEdge + phaseShift).toFixed(1)}, ` +
-          `${(w * 0.55).toFixed(1)} ${(yEdge - phaseCos).toFixed(1)}, ` +
-          `${(w * 0.5).toFixed(1)} ${yEdge.toFixed(1)} ` +
-          `C ${(w * 0.35).toFixed(1)} ${(yEdge + phaseCos).toFixed(1)}, ` +
-          `${(w * 0.18).toFixed(1)} ${(yEdge - phaseShift).toFixed(1)}, ` +
-          `0 ${yEdge.toFixed(1)} Z`;
-
-  // Icon turns white once the liquid covers at least half the capsule
+  // Icon turns white once the static fill covers at least half the capsule
   const iconColor = effectiveProgress >= 0.48 ? COLOR_WHITE : COLOR_BLACK_INK;
 
   return (
@@ -226,7 +300,7 @@ function LiquidCapsuleNode({
           </ClipPath>
         </Defs>
 
-        {/* Pure White Capsule Base ("Pure Water") */}
+        {/* Pure White Capsule Base */}
         <Rect
           x="1"
           y="1"
@@ -237,9 +311,16 @@ function LiquidCapsuleNode({
           fill={COLOR_WHITE}
         />
 
-        {/* Flowing Liquid Fill (Black Paint -> Green when Done -> Red when Uncompleted) */}
-        {liquidPath ? (
-          <Path d={liquidPath} fill={liquidColor} clipPath={`url(#${clipId})`} />
+        {/* Static Liquid Fill (Black Ink -> Green when Done -> Red when Uncompleted) */}
+        {effectiveProgress > 0.001 ? (
+          <Rect
+            x="0"
+            y="0"
+            width={w}
+            height={fillHeight}
+            fill={liquidColor}
+            clipPath={`url(#${clipId})`}
+          />
         ) : null}
 
         {/* Crisp Capsule Outer Border */}
@@ -297,26 +378,25 @@ export function TodayScreen() {
   const [editingTask, setEditingTask] = useState<Task | null>(null);
   const [healthModalVisible, setHealthModalVisible] = useState(false);
   const [seedingRoutine, setSeedingRoutine] = useState(false);
+  const [weekTasksByDate, setWeekTasksByDate] = useState<Record<ISODate, Task[]>>({});
 
-  // Live clock (in fractional minutes + wave phase) updated every 250ms for smooth liquid wave & real-time progress
+  // Clock updated every 15s for static elapsed fill level & time marker
   const [nowState, setNowState] = useState(() => {
     const d = new Date();
     return {
       minutesFloat: d.getHours() * 60 + d.getMinutes() + d.getSeconds() / 60,
       hhmm: `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}` as HHMM,
-      wavePhase: 0,
     };
   });
 
   useEffect(() => {
     const interval = setInterval(() => {
       const d = new Date();
-      setNowState((prev) => ({
+      setNowState({
         minutesFloat: d.getHours() * 60 + d.getMinutes() + d.getSeconds() / 60,
         hhmm: `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}` as HHMM,
-        wavePhase: prev.wavePhase + 0.45,
-      }));
-    }, 250);
+      });
+    }, 15000);
     return () => clearInterval(interval);
   }, []);
 
@@ -335,6 +415,27 @@ export function TodayScreen() {
   const yearLabel = useMemo(() => `${parsedDate.getFullYear()} ›`, [parsedDate]);
 
   const weekDays = useMemo(() => getWeekDaysAround(activeDate), [activeDate]);
+  const weekStartIso = weekDays[0]?.iso ?? activeDate;
+  const weekEndIso = weekDays[weekDays.length - 1]?.iso ?? activeDate;
+
+  // Fetch tasks across the displayed 7-day strip so past dates show real completion percentages
+  useEffect(() => {
+    let cancelled = false;
+    void listTasksInRange(weekStartIso, weekEndIso)
+      .then((rangeTasks) => {
+        if (cancelled) return;
+        const grouped: Record<ISODate, Task[]> = {};
+        for (const t of rangeTasks) {
+          if (!grouped[t.date]) grouped[t.date] = [];
+          grouped[t.date].push(t);
+        }
+        setWeekTasksByDate(grouped);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [weekStartIso, weekEndIso, tasks]);
 
   const triggerHaptic = () => {
     if (Platform.OS !== 'web') {
@@ -364,12 +465,6 @@ export function TodayScreen() {
     if (filterCategory === 'all') return tasks;
     return tasks.filter((t) => t.category === filterCategory);
   }, [tasks, filterCategory]);
-
-  // Quick habits & anytime tasks in the top circular bubble dock
-  const quickHabitTasks = useMemo(
-    () => filteredTasks.filter((t) => !t.startTime || t.category === 'habits'),
-    [filteredTasks]
-  );
 
   // Build ordered timeline schedule with deterministic start/end minutes for every task
   const resolvedTimeline = useMemo(() => {
@@ -572,11 +667,18 @@ export function TodayScreen() {
           </View>
         </View>
 
-        {/* 7-Day Week Strip with Stacked Mini Habit Icon Circles */}
+        {/* 7-Day Week Strip: Past Dates show Completion % Circles, Today/Upcoming show Mini Habit Icons */}
         <View style={styles.weekStripRow}>
           {weekDays.map((wd, dayIdx) => {
             const isSelected = wd.iso === activeDate;
-            const miniIcons = DAY_MINI_ICONS[dayIdx % DAY_MINI_ICONS.length];
+            const isPastWeekDay = wd.iso < todayIso;
+            const dayTasks = wd.iso === activeDate ? tasks : (weekTasksByDate[wd.iso] ?? []);
+            const dayCompletedCount = dayTasks.filter((t) => t.status === 'completed').length;
+            const miniIcons =
+              dayTasks.length > 0
+                ? dayTasks.slice(0, 4).map((t) => getSmartTaskIcon(t))
+                : DAY_MINI_ICONS[dayIdx % DAY_MINI_ICONS.length];
+
             return (
               <Pressable
                 key={wd.iso}
@@ -612,27 +714,37 @@ export function TodayScreen() {
                   </Text>
                 </View>
 
-                <View style={styles.miniIconCluster}>
-                  {miniIcons.map((ic, i) => (
-                    <View
-                      key={i}
-                      style={[
-                        styles.miniIconDot,
-                        {
-                          backgroundColor: isSelected ? COLOR_BLACK_INK : COLOR_WHITE,
-                          borderColor: COLOR_BLACK_INK,
-                          marginLeft: i === 0 ? 0 : -4,
-                        },
-                      ]}
-                    >
-                      <Ionicons
-                        name={ic}
-                        size={7.5}
-                        color={isSelected ? COLOR_WHITE : COLOR_BLACK_INK}
-                      />
-                    </View>
-                  ))}
-                </View>
+                {isPastWeekDay ? (
+                  <View style={styles.pastDayCircleSlot}>
+                    <PastDayStatusCircle
+                      clipId={`pastDayClip-${wd.iso}`}
+                      total={dayTasks.length}
+                      completed={dayCompletedCount}
+                    />
+                  </View>
+                ) : (
+                  <View style={styles.miniIconCluster}>
+                    {miniIcons.map((ic, i) => (
+                      <View
+                        key={i}
+                        style={[
+                          styles.miniIconDot,
+                          {
+                            backgroundColor: isSelected ? COLOR_BLACK_INK : COLOR_WHITE,
+                            borderColor: COLOR_BLACK_INK,
+                            marginLeft: i === 0 ? 0 : -4,
+                          },
+                        ]}
+                      >
+                        <Ionicons
+                          name={ic}
+                          size={7.5}
+                          color={isSelected ? COLOR_WHITE : COLOR_BLACK_INK}
+                        />
+                      </View>
+                    ))}
+                  </View>
+                )}
               </Pressable>
             );
           })}
@@ -657,61 +769,14 @@ export function TodayScreen() {
           ) : null}
 
           {/* =============================================================== */}
-          {/* HORIZONTAL CIRCULAR HABITS & ANYTIME TO-DO BUBBLE DOCK          */}
+          {/* HORIZONTAL CIRCULAR HABITS & QUICK ACTIONS BUBBLE DOCK          */}
           {/* =============================================================== */}
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
             contentContainerStyle={styles.bubbleDockRow}
           >
-            {/* 1. User's Anytime To-Dos & Daily Habits (White -> Green when Done -> Red if Missed) */}
-            {quickHabitTasks.map((ht) => {
-              const done = ht.status === 'completed';
-              const missedRed =
-                !done && (ht.status === 'missed' || isEndOfDayReached);
-              return (
-                <Pressable
-                  key={ht.id}
-                  onPress={() =>
-                    void handleStatusChange(ht.id, done ? 'pending' : 'completed')
-                  }
-                  onLongPress={() => {
-                    setEditingTask(ht);
-                    setEditorVisible(true);
-                  }}
-                  style={styles.habitBubbleItem}
-                >
-                  <View
-                    style={[
-                      styles.habitBubbleCircle,
-                      done
-                        ? styles.habitBubbleCircleGreen
-                        : missedRed
-                          ? styles.habitBubbleCircleRed
-                          : styles.habitBubbleCircleWhite,
-                    ]}
-                  >
-                    <Ionicons
-                      name={done ? 'checkmark' : getSmartTaskIcon(ht)}
-                      size={23}
-                      color={done || missedRed ? COLOR_WHITE : COLOR_BLACK_INK}
-                    />
-                  </View>
-                  <Text
-                    numberOfLines={2}
-                    style={[
-                      styles.habitBubbleLabel,
-                      done && styles.habitBubbleLabelDone,
-                      missedRed && styles.habitBubbleLabelRed,
-                    ]}
-                  >
-                    {ht.title}
-                  </Text>
-                </Pressable>
-              );
-            })}
-
-            {/* 2. Quick Hydration Habit Bubble */}
+            {/* 1. Hydrate */}
             <Pressable
               onPress={() => {
                 triggerHaptic();
@@ -730,7 +795,7 @@ export function TodayScreen() {
               >
                 <Ionicons
                   name="water-outline"
-                  size={23}
+                  size={22}
                   color={waterLiters >= waterTarget ? COLOR_WHITE : COLOR_BLACK_INK}
                 />
               </View>
@@ -739,20 +804,20 @@ export function TodayScreen() {
               </Text>
             </Pressable>
 
-            {/* 3. Structure Tomorrow AI Bubble */}
+            {/* 2. Structure Tomorrow */}
             <Pressable
               onPress={handleStructureTomorrow}
               style={styles.habitBubbleItem}
             >
               <View style={[styles.habitBubbleCircle, styles.habitBubbleCircleWhite]}>
-                <Ionicons name="checkmark-circle-outline" size={23} color={COLOR_BLACK_INK} />
+                <Ionicons name="checkmark-circle-outline" size={22} color={COLOR_BLACK_INK} />
               </View>
               <Text numberOfLines={2} style={styles.habitBubbleLabel}>
                 {'Structure\nTomorrow'}
               </Text>
             </Pressable>
 
-            {/* 4. Evening Daily Review Bubble */}
+            {/* 3. Evening Review */}
             <Pressable
               onPress={handleStartReview}
               style={styles.habitBubbleItem}
@@ -767,7 +832,7 @@ export function TodayScreen() {
               >
                 <Ionicons
                   name="moon-outline"
-                  size={22}
+                  size={21}
                   color={
                     todayReview?.status === 'completed' ? COLOR_WHITE : COLOR_BLACK_INK
                   }
@@ -778,7 +843,7 @@ export function TodayScreen() {
               </Text>
             </Pressable>
 
-            {/* 5. Log Health Modal Bubble */}
+            {/* 4. Log Health */}
             <Pressable
               onPress={() => {
                 triggerHaptic();
@@ -787,14 +852,14 @@ export function TodayScreen() {
               style={styles.habitBubbleItem}
             >
               <View style={[styles.habitBubbleCircle, styles.habitBubbleCircleWhite]}>
-                <Ionicons name="pulse-outline" size={22} color={COLOR_BLACK_INK} />
+                <Ionicons name="pulse-outline" size={21} color={COLOR_BLACK_INK} />
               </View>
               <Text numberOfLines={2} style={styles.habitBubbleLabel}>
                 {'Log\nHealth'}
               </Text>
             </Pressable>
 
-            {/* 6. New Task / Habit Bubble */}
+            {/* 5. New Activity */}
             <Pressable
               onPress={() => {
                 triggerHaptic();
@@ -804,7 +869,7 @@ export function TodayScreen() {
               style={styles.habitBubbleItem}
             >
               <View style={[styles.habitBubbleCircle, styles.habitBubbleCircleWhite]}>
-                <Ionicons name="add" size={24} color={COLOR_BLACK_INK} />
+                <Ionicons name="add" size={23} color={COLOR_BLACK_INK} />
               </View>
               <Text numberOfLines={2} style={styles.habitBubbleLabel}>
                 {'New\nActivity'}
@@ -1011,7 +1076,7 @@ export function TodayScreen() {
                       <Text style={styles.timeText}>{endHHMM}</Text>
                     </View>
 
-                    {/* 2. CENTER LIQUID CAPSULE NODE & FLOWING CONNECTOR PIPE */}
+                    {/* 2. CENTER STATIC CAPSULE NODE & FLOWING CONNECTOR PIPE */}
                     <View style={styles.spineCol}>
                       <LiquidCapsuleNode
                         clipId={`capsuleClip-${task.id}`}
@@ -1019,7 +1084,6 @@ export function TodayScreen() {
                         fillProgress={fillProgress}
                         isDone={isDone}
                         isIncompleteRed={isIncompleteRed}
-                        wavePhase={nowState.wavePhase}
                         iconName={iconName}
                         onPress={() => {
                           setEditingTask(task);
@@ -1063,7 +1127,7 @@ export function TodayScreen() {
                           : isIncompleteRed
                             ? `Not completed · ${startHHMM}–${endHHMM}`
                             : isCurrentlyFilling
-                              ? `${remainingMin}m remaining · Filling ${fillPctText}`
+                              ? `${remainingMin}m remaining · ${fillPctText}`
                               : `${startHHMM}–${endHHMM} (${formatDuration(task.durationMin)})`}
                       </Text>
 
@@ -1274,6 +1338,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+    height: 18,
+    marginTop: 1,
+  },
+  pastDayCircleSlot: {
+    height: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
     marginTop: 1,
   },
   miniIconDot: {
@@ -1322,24 +1393,26 @@ const styles = StyleSheet.create({
     color: colors.danger,
   },
 
-  // Horizontal Circular Habit & To-Do Bubble Dock
+  // Horizontal Circular Habit & Quick Actions Bubble Dock
   bubbleDockRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    gap: 16,
+    justifyContent: 'space-between',
+    flexGrow: 1,
+    gap: 10,
     paddingVertical: 8,
-    paddingHorizontal: 4,
+    paddingHorizontal: 2,
     marginBottom: 8,
   },
   habitBubbleItem: {
-    width: 68,
+    width: 62,
     alignItems: 'center',
-    gap: 7,
+    gap: 6,
   },
   habitBubbleCircle: {
-    width: 58,
-    height: 58,
-    borderRadius: 29,
+    width: 54,
+    height: 54,
+    borderRadius: 27,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1353,23 +1426,12 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderColor: COLOR_GREEN_DONE,
   },
-  habitBubbleCircleRed: {
-    backgroundColor: COLOR_RED_MISSED,
-    borderWidth: 2,
-    borderColor: COLOR_RED_MISSED,
-  },
   habitBubbleLabel: {
     fontFamily: fonts.cardSemiBold,
-    fontSize: 11.5,
-    lineHeight: 15,
+    fontSize: 11,
+    lineHeight: 14,
     color: '#0A0A0A',
     textAlign: 'center',
-  },
-  habitBubbleLabelDone: {
-    color: COLOR_GREEN_DONE,
-  },
-  habitBubbleLabelRed: {
-    color: COLOR_RED_MISSED,
   },
 
   // Compact SHAPER Companion Bar
