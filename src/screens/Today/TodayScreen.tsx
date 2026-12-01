@@ -26,7 +26,6 @@ import {
 } from '@/constants/theme';
 import { HealthLogModal } from '@/components/HealthLogModal';
 import { ProposalCard } from '@/components/ProposalCard';
-import { ShaperMascot } from '@/components/ShaperMascot';
 import { TaskEditorModal } from '@/components/TaskEditorModal';
 import { useAppStore } from '@/store/useAppStore';
 import type { Category, HHMM, HealthLogType, ISODate, Task, TaskStatus } from '@/types';
@@ -613,7 +612,6 @@ export function TodayScreen() {
     return (
       <SafeAreaView style={styles.safe} edges={['top']}>
         <View style={styles.center}>
-          <ShaperMascot size={72} isThinking interactive={false} />
           <ActivityIndicator size="small" color={colors.accent} />
           <Text style={styles.loadingText}>Preparing your day…</Text>
         </View>
@@ -877,15 +875,20 @@ export function TodayScreen() {
             </Pressable>
           </ScrollView>
 
-          {/* Compact Companion Status Bar */}
+          {/* Compact Daily Progress Bar */}
           <View style={styles.companionBar}>
-            <ShaperMascot
-              size={44}
-              celebrate={stats.total > 0 && stats.pct === 100}
-              motivate={stats.pct >= 50 && stats.pct < 100}
-              isSad={missedTasks.length > 0 && stats.completed === 0}
-              isHappy={stats.completed > 0}
-            />
+            <View
+              style={[
+                styles.companionIconBadge,
+                stats.total > 0 && stats.pct === 100 && { backgroundColor: COLOR_GREEN_DONE },
+              ]}
+            >
+              <Ionicons
+                name={stats.total > 0 && stats.pct === 100 ? 'checkmark' : 'layers-outline'}
+                size={18}
+                color="#FFFFFF"
+              />
+            </View>
             <View style={{ flex: 1 }}>
               <Text style={styles.companionTitle}>
                 {stats.total === 0
@@ -971,7 +974,7 @@ export function TodayScreen() {
           <View style={styles.timelineSection}>
             {resolvedTimeline.length === 0 ? (
               <View style={styles.emptyCard}>
-                <ShaperMascot size={58} mood="calm" />
+                <Ionicons name="calendar-outline" size={30} color="#0A0A0A" />
                 <Text style={styles.emptyTitle}>No timeline activities yet</Text>
                 <Text style={styles.emptySub}>
                   Add your daily activities or load a sample structured timeline to watch the liquid time-stream in action.
@@ -1444,8 +1447,16 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#E5E7EB',
     paddingHorizontal: 12,
-    paddingVertical: 8,
+    paddingVertical: 10,
     marginBottom: 12,
+  },
+  companionIconBadge: {
+    width: 34,
+    height: 34,
+    borderRadius: 11,
+    backgroundColor: '#0A0A0A',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   companionTitle: {
     fontFamily: fonts.cardSemiBold,

@@ -13,7 +13,6 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { cardStyle, colors, radius, spacing, typography } from '@/constants/theme';
-import { ShaperMascot } from '@/components/ShaperMascot';
 import { getBackendUrl, setBackendUrl } from '@/services/ai/config';
 import { exportBackupToFile, importBackupFromPicker } from '@/services/backup/backupService';
 import {
@@ -202,17 +201,11 @@ export function SettingsModalScreen() {
 
         {/* Profile & Onboarding */}
         <View style={[cardStyle, styles.card]}>
-          <View style={styles.profileRow}>
-            <ShaperMascot
-              size={54}
-              animation={user?.onboardingCompleted ? 'MOTIVATION' : 'GREETING'}
-            />
-            <View style={{ flex: 1, gap: 2 }}>
-              <Text style={styles.sectionTitle}>Personal Profile</Text>
-              <Text style={styles.caption}>
-                Name: {user?.name || 'Not set'} · Wake {user?.wakeTime || '—'} · Sleep {user?.sleepTime || '—'}
-              </Text>
-            </View>
+          <View style={{ gap: 2 }}>
+            <Text style={styles.sectionTitle}>Personal Profile</Text>
+            <Text style={styles.caption}>
+              Name: {user?.name || 'Not set'} · Wake {user?.wakeTime || '—'} · Sleep {user?.sleepTime || '—'}
+            </Text>
           </View>
           <Pressable onPress={handleUpdateProfileWithAi} style={styles.secondaryBtn}>
             <Ionicons name="chatbubble-ellipses-outline" size={16} color={colors.text} />

@@ -8,7 +8,6 @@ import { CATEGORIES, cardStyle, colors, radius, spacing, typography } from '@/co
 import { HealthLogModal } from '@/components/HealthLogModal';
 import { ProgressRing } from '@/components/ProgressRing';
 import { ScreenHeader } from '@/components/ScreenHeader';
-import { ShaperMascot } from '@/components/ShaperMascot';
 import { useAppStore } from '@/store/useAppStore';
 import type { HealthLogType } from '@/types';
 import { formatDuration } from '@/utils/date';
@@ -102,24 +101,18 @@ export function ReportsScreen() {
 
         {!reports ? (
           <View style={[cardStyle, styles.emptyCoachCard]}>
-            <ShaperMascot size={64} isThinking />
+            <Ionicons name="bar-chart-outline" size={32} color={colors.textSecondary} />
             <Text style={styles.muted}>No recorded data yet.</Text>
           </View>
         ) : (
           <>
-            {/* SHAPER Superhero AI Coach Insights Banner */}
+            {/* AI Progress Insights Banner */}
             <View style={[cardStyle, styles.coachCard]}>
-              <ShaperMascot
-                size={58}
-                celebrate={reports.overall.weeklyRate >= 75}
-                isThinking={section === 'education'}
-                workout={section === 'health'}
-                motivate={section === 'work' || section === 'habits'}
-                isSad={reports.overall.missedCount7d >= 4 && reports.overall.weeklyRate < 40}
-                isHappy={reports.overall.dailyRate >= 50}
-              />
+              <View style={styles.coachIconBox}>
+                <Ionicons name="analytics-outline" size={22} color="#FFFFFF" />
+              </View>
               <View style={styles.coachBody}>
-                <Text style={styles.coachBadge}>APEX · AI PROGRESS COACH</Text>
+                <Text style={styles.coachBadge}>AI PROGRESS COACH</Text>
                 <Text style={styles.coachText}>
                   {reports.overall.weeklyRate >= 75
                     ? `Strong momentum! You completed ${reports.overall.weeklyRate}% of your 7-day plan.`
@@ -452,6 +445,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.md,
     marginBottom: spacing.lg,
+  },
+  coachIconBox: {
+    width: 44,
+    height: 44,
+    borderRadius: 13,
+    backgroundColor: colors.text,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   coachBody: { flex: 1, gap: 3 },
   coachBadge: {

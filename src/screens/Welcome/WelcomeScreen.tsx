@@ -12,7 +12,6 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { ShaperMascot } from '@/components/ShaperMascot';
 import { colors, radius, spacing, typography } from '@/constants/theme';
 import { useAppStore } from '@/store/useAppStore';
 
@@ -97,7 +96,9 @@ export function WelcomeScreen() {
       {/* Top Brand Header */}
       <View style={styles.topBar}>
         <View style={styles.brandRow}>
-          <ShaperMascot size={42} wave={index === 0} isHappy />
+          <View style={styles.logoMark}>
+            <Text style={styles.logoLetter}>S</Text>
+          </View>
           <Text style={styles.brand}>SHAPER</Text>
         </View>
         {!isLast ? (
@@ -170,12 +171,9 @@ function SlidePreview({ slideIndex }: { slideIndex: number }) {
     return (
       <View style={styles.previewCard}>
         <View style={styles.previewHeader}>
-          <View style={styles.previewHeroRow}>
-            <ShaperMascot size={46} animation="MOTIVATION" interactive={false} />
-            <View>
-              <Text style={styles.previewLabel}>Today&apos;s Plan</Text>
-              <Text style={styles.previewMeta}>Guided by your AI companion</Text>
-            </View>
+          <View>
+            <Text style={styles.previewLabel}>Today&apos;s Plan</Text>
+            <Text style={styles.previewMeta}>Structured around your energy</Text>
           </View>
           <View style={styles.previewBadgeDark}>
             <Text style={styles.previewBadgeDarkText}>75% Done</Text>
@@ -199,12 +197,9 @@ function SlidePreview({ slideIndex }: { slideIndex: number }) {
     return (
       <View style={styles.previewCard}>
         <View style={styles.previewHeader}>
-          <View style={styles.previewHeroRow}>
-            <ShaperMascot size={46} animation="CELEBRATE" interactive={false} />
-            <View>
-              <Text style={styles.previewLabel}>Weekly Summary</Text>
-              <Text style={styles.previewMeta}>Last 7 days</Text>
-            </View>
+          <View>
+            <Text style={styles.previewLabel}>Weekly Summary</Text>
+            <Text style={styles.previewMeta}>Last 7 days</Text>
           </View>
         </View>
         <View style={styles.previewMetricRow}>
@@ -230,13 +225,10 @@ function SlidePreview({ slideIndex }: { slideIndex: number }) {
       <View style={styles.previewChatUser}>
         <Text style={styles.previewChatUserText}>I missed my Python lesson today.</Text>
       </View>
-      <View style={styles.previewChatAiRow}>
-        <ShaperMascot size={42} animation="GREETING" interactive={false} />
-        <View style={[styles.previewChatAi, { flex: 1 }]}>
-          <Text style={styles.previewChatAiText}>
-            No problem. You have 45 minutes free tomorrow at 6:00 PM — want me to move it there?
-          </Text>
-        </View>
+      <View style={styles.previewChatAi}>
+        <Text style={styles.previewChatAiText}>
+          No problem. You have 45 minutes free tomorrow at 6:00 PM — want me to move it there?
+        </Text>
       </View>
     </View>
   );

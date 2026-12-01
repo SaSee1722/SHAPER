@@ -10,7 +10,6 @@ import { StatusBar } from 'expo-status-bar';
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, Platform, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { ShaperMascot } from '@/components/ShaperMascot';
 import { colors, fonts, typography } from '@/constants/theme';
 import { useAppStore } from '@/store/useAppStore';
 
@@ -67,7 +66,9 @@ export default function RootLayout() {
       <SafeAreaProvider>
         <StatusBar style="dark" />
         <View style={styles.splash}>
-          <ShaperMascot size={96} animation="MOTIVATION" interactive={false} />
+          <View style={styles.splashLogo}>
+            <Text style={styles.splashLogoLetter}>S</Text>
+          </View>
           <Text style={styles.splashTitle}>SHAPER</Text>
           <Text style={styles.splashTag}>Your daily life assistant</Text>
           <ActivityIndicator size="small" color={colors.text} style={styles.splashLoader} />

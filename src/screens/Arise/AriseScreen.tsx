@@ -16,7 +16,6 @@ import Svg, { Circle } from 'react-native-svg';
 import { cardStyle, colors, radius, spacing, typography } from '@/constants/theme';
 import { ProgressRing } from '@/components/ProgressRing';
 import { ScreenHeader } from '@/components/ScreenHeader';
-import { type MascotMood, ShaperMascot } from '@/components/ShaperMascot';
 import { useAppStore } from '@/store/useAppStore';
 
 type AriseSection = 'dashboard' | 'workouts' | 'nutrition' | 'sleep';
@@ -156,18 +155,6 @@ export function AriseScreen() {
   const hiitMinutes = 48 + (circuitCompletedCount - 1) * 6 + (upperCompletedCount - 3) * 6;
   const streakDays = Math.max(14, (reports?.health.exerciseSessions7d ?? 0) + 12);
 
-  const mascotMood: MascotMood = useMemo(() => {
-    if (section === 'sleep' && sleepFocusActive) return 'sleep';
-    if (
-      (section === 'dashboard' && upperCompletedCount === upperSets.length) ||
-      (section === 'workouts' && circuitCompletedCount === circuitSets.length)
-    ) {
-      return 'happy';
-    }
-    if (section === 'workouts') return 'focus';
-    return 'calm';
-  }, [section, sleepFocusActive, upperCompletedCount, upperSets.length, circuitCompletedCount, circuitSets.length]);
-
   const pipMessage = useMemo(() => {
     if (section === 'dashboard') {
       return upperCompletedCount === upperSets.length
@@ -300,25 +287,26 @@ export function AriseScreen() {
       </View>
 
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
-        {/* Animated Pip Companion Card */}
+        {/* Arise Insight Summary Card */}
         <View style={styles.pipCard}>
-          <ShaperMascot
-            size={56}
-            mood={mascotMood}
-            isSleeping={section === 'sleep' && sleepFocusActive}
-            isHappy={
-              (section === 'dashboard' && upperCompletedCount === upperSets.length) ||
-              (section === 'workouts' && circuitCompletedCount === circuitSets.length)
-            }
-            celebrate={
-              (section === 'dashboard' && upperCompletedCount === upperSets.length) ||
-              (section === 'workouts' && circuitCompletedCount === circuitSets.length)
-            }
-            workout={section === 'workouts' && circuitCompletedCount < circuitSets.length}
-          />
+          <View style={styles.pipAvatar}>
+            <Ionicons
+              name={
+                section === 'sleep'
+                  ? 'moon-outline'
+                  : section === 'nutrition'
+                    ? 'nutrition-outline'
+                    : section === 'workouts'
+                      ? 'barbell-outline'
+                      : 'flash-outline'
+              }
+              size={20}
+              color="#FFFFFF"
+            />
+          </View>
           <View style={styles.pipContent}>
             <View style={styles.pipHeaderRow}>
-              <Text style={styles.pipName}>PIP · SHAPER COMPANION</Text>
+              <Text style={styles.pipName}>ARISE · PERFORMANCE INSIGHT</Text>
               <View style={styles.streakBadge}>
                 <Ionicons name="flame" size={11} color="#FFFFFF" />
                 <Text style={styles.streakText}>{streakDays}d streak</Text>

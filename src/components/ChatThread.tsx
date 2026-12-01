@@ -31,7 +31,6 @@ import {
 } from '@/services/voice/livekitVoice';
 import type { ChatMessage, Proposal } from '@/types';
 import { ProposalCard } from './ProposalCard';
-import { ShaperMascot } from './ShaperMascot';
 
 interface ChatThreadProps {
   messages: ChatMessage[];
@@ -271,7 +270,9 @@ export function ChatThread({
         ListEmptyComponent={
           !sending ? (
             <View style={styles.emptyChatHero}>
-              <ShaperMascot size={86} animation="GREETING" />
+              <View style={styles.emptyChatLogo}>
+                <Ionicons name="sparkles-outline" size={28} color="#FFFFFF" />
+              </View>
               <Text style={styles.emptyChatTitle}>How can I shape your day?</Text>
               <Text style={styles.emptyChatSub}>
                 Ask me to build your daily schedule, adjust a missed task, create a study roadmap, or log your health habits.
@@ -288,7 +289,9 @@ export function ChatThread({
                 <View style={!isUser ? styles.assistantRow : undefined}>
                   {!isUser ? (
                     <View style={styles.assistantAvatarWrap}>
-                      <ShaperMascot size={32} isHappy interactive={false} />
+                      <View style={styles.assistantMonogram}>
+                        <Text style={styles.assistantMonogramText}>S</Text>
+                      </View>
                     </View>
                   ) : null}
                   <View style={[styles.bubble, isUser ? styles.bubbleUser : styles.bubbleAssistant]}>
@@ -325,7 +328,9 @@ export function ChatThread({
             <View style={[styles.msgWrap, styles.msgWrapAssistant]}>
               <View style={styles.assistantRow}>
                 <View style={styles.assistantAvatarWrap}>
-                  <ShaperMascot size={34} isThinking interactive={false} />
+                  <View style={styles.assistantMonogram}>
+                    <Text style={styles.assistantMonogramText}>S</Text>
+                  </View>
                 </View>
                 <View style={[styles.bubble, styles.bubbleAssistant, styles.typingBubble]}>
                   <ActivityIndicator size="small" color={colors.textSecondary} />
@@ -460,6 +465,28 @@ const styles = StyleSheet.create({
   msgWrapAssistant: { alignSelf: 'flex-start', alignItems: 'flex-start' },
   assistantRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 6 },
   assistantAvatarWrap: { marginBottom: 2 },
+  assistantMonogram: {
+    width: 28,
+    height: 28,
+    borderRadius: 10,
+    backgroundColor: colors.text,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  assistantMonogramText: {
+    color: '#FFFFFF',
+    fontSize: 13,
+    fontFamily: 'SpaceGrotesk_700Bold',
+  },
+  emptyChatLogo: {
+    width: 56,
+    height: 56,
+    borderRadius: 18,
+    backgroundColor: colors.text,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: spacing.xs,
+  },
   emptyChatHero: {
     alignItems: 'center',
     justifyContent: 'center',
