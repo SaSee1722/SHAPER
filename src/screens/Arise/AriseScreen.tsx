@@ -118,7 +118,6 @@ export function AriseScreen() {
     recordWater,
     recordExercise,
     recordMeal,
-    recordSleep,
     setPendingAssistantPrompt,
   } = useAppStore();
 
@@ -908,63 +907,6 @@ export function AriseScreen() {
               </View>
             </View>
 
-            {/* Biometric Sleep Architecture */}
-            <View style={[cardStyle, styles.card]}>
-              <Text style={styles.cardEyebrow}>BIOMETRIC SLEEP ARCHITECTURE</Text>
-              <Text style={styles.cardTitle}>Hypnogram Stage Breakdown</Text>
-
-              {/* Segmented Hypnogram Bar */}
-              <View style={styles.hypnoBar}>
-                <View style={[styles.hypnoSeg, { flex: 22, backgroundColor: '#0A0A0A' }]} />
-                <View style={[styles.hypnoSeg, { flex: 25, backgroundColor: '#404040' }]} />
-                <View style={[styles.hypnoSeg, { flex: 48, backgroundColor: '#8E8E8E' }]} />
-                <View style={[styles.hypnoSeg, { flex: 5, backgroundColor: '#D4D4D4' }]} />
-              </View>
-
-              <View style={styles.mineralGrid}>
-                <View style={styles.mineralTile}>
-                  <Text style={styles.mineralName}>Deep Sleep (22%)</Text>
-                  <Text style={styles.mineralVal}>1h 43m · Physical repair</Text>
-                </View>
-                <View style={styles.mineralTile}>
-                  <Text style={styles.mineralName}>REM Sleep (25%)</Text>
-                  <Text style={styles.mineralVal}>1h 57m · Cognitive reset</Text>
-                </View>
-                <View style={styles.mineralTile}>
-                  <Text style={styles.mineralName}>Light Sleep (48%)</Text>
-                  <Text style={styles.mineralVal}>3h 44m · Baseline rest</Text>
-                </View>
-                <View style={styles.mineralTile}>
-                  <Text style={styles.mineralName}>Awake (5%)</Text>
-                  <Text style={styles.mineralVal}>24m · Brief transitions</Text>
-                </View>
-              </View>
-            </View>
-
-            {/* Adaptive Circadian Recommendation */}
-            <View style={[cardStyle, styles.card]}>
-              <View style={styles.cardHeaderRow}>
-                <View style={styles.pillarTitleRow}>
-                  <View style={styles.iconBox}>
-                    <Ionicons name="time-outline" size={18} color={colors.text} />
-                  </View>
-                  <View>
-                    <Text style={styles.cardEyebrow}>CIRCADIAN TARGET</Text>
-                    <Text style={styles.cardTitle}>Recommended Bedtime · 10:45 PM</Text>
-                  </View>
-                </View>
-                <Pressable
-                  onPress={() => void recordSleep(8.0)}
-                  style={styles.smallActionBtn}
-                >
-                  <Text style={styles.smallActionText}>Log 8h</Text>
-                </Pressable>
-              </View>
-              <Text style={styles.cardSub}>
-                Calculated for an 8.0h sleep window before your {user?.wakeTime || '06:45'} wake target and morning training session.
-              </Text>
-            </View>
-
             {/* Pre-Sleep Priming Protocol */}
             <View style={[cardStyle, styles.card]}>
               <Text style={styles.cardEyebrow}>PRE-SLEEP PRIMING PROTOCOL</Text>
@@ -1688,16 +1630,6 @@ const styles = StyleSheet.create({
     fontSize: 11,
     fontFamily: 'SpaceGrotesk_600SemiBold', fontWeight: '600',
     color: colors.textSecondary,
-  },
-  hypnoBar: {
-    flexDirection: 'row',
-    height: 14,
-    borderRadius: 7,
-    overflow: 'hidden',
-    gap: 2,
-  },
-  hypnoSeg: {
-    height: 14,
   },
   primingRow: {
     flexDirection: 'row',
