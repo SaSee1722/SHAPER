@@ -113,8 +113,8 @@ const INITIAL_PRIMING = [
 export function AriseScreen() {
   const {
     user,
+    healthProfile,
     healthGuidance,
-    reports,
     recordWater,
     recordExercise,
     recordMeal,
@@ -130,14 +130,16 @@ export function AriseScreen() {
   const [showMealInput, setShowMealInput] = useState(false);
   const [primingList, setPrimingList] = useState(INITIAL_PRIMING);
   const [sleepFocusActive, setSleepFocusActive] = useState(false);
-  const [stepsCount, setStepsCount] = useState(8420);
 
   const waterLiters = healthGuidance?.todayWaterLiters ?? 1.75;
   const waterTarget = healthGuidance?.recommendedWaterLiters ?? 2.5;
   const sleepHours = healthGuidance?.lastSleepHours ?? 7.8;
+  const sleepTarget = healthProfile?.targetSleepHours ?? 8;
 
   const upperCompletedCount = upperSets.filter((s) => s.status === 'done').length;
   const circuitCompletedCount = circuitSets.filter((s) => s.status === 'done').length;
+  const totalWorkoutSets = upperSets.length + circuitSets.length;
+  const completedWorkoutSets = upperCompletedCount + circuitCompletedCount;
 
   const nutritionTotals = useMemo(() => {
     const loggedMeals = meals.filter((m) => m.logged);
@@ -152,14 +154,15 @@ export function AriseScreen() {
     return { kcal, protein, carbs, fat, fiber, targetKcal, activeBurn, remaining };
   }, [meals, circuitCompletedCount, upperCompletedCount]);
 
-  const hiitMinutes = 48 + (circuitCompletedCount - 1) * 6 + (upperCompletedCount - 3) * 6;
-  const streakDays = Math.max(14, (reports?.health.exerciseSessions7d ?? 0) + 12);
+  const workoutPct = Math.min(100, Math.round((completedWorkoutSets / Math.max(1, totalWorkoutSets)) * 100));
+  const fuelPct = Math.min(100, Math.round((nutritionTotals.kcal / nutritionTotals.targetKcal) * 100));
+  const sleepPct = Math.min(100, Math.round((sleepHours / Math.max(1, sleepTarget)) * 100));
 
   const pipMessage = useMemo(() => {
     if (section === 'dashboard') {
       return upperCompletedCount === upperSets.length
         ? 'Upper Body session crushed! Remember to sip 250ml of water to lock in recovery.'
-        : `14-day streak active! You have ${upperSets.length - upperCompletedCount} set left in Upper Body Hypertrophy.`;
+        : `You have ${upperSets.length - upperCompletedCount} set left in Upper Body Hypertrophy.`;
     }
     if (section === 'workouts') {
       return circuitCompletedCount === circuitSets.length
@@ -197,7 +200,6 @@ export function AriseScreen() {
       return item;
     });
     setter(next);
-    setStepsCount((s) => s + 180);
     await recordExercise(10, `${routineTitle}: ${list[activeIdx].exercise}`);
   };
 
@@ -240,7 +242,7 @@ export function AriseScreen() {
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
       <ScreenHeader
-        subtitle={`${streakDays}-day consistency streak · Vitality & Performance`}
+        subtitle="Vitality & Performance"
         title={`Arise${user?.name ? ` · ${user.name}` : ''}`}
         secondaryRightIcon="sparkles-outline"
         onSecondaryRightPress={() => {
@@ -307,10 +309,6 @@ export function AriseScreen() {
           <View style={styles.pipContent}>
             <View style={styles.pipHeaderRow}>
               <Text style={styles.pipName}>ARISE · PERFORMANCE INSIGHT</Text>
-              <View style={styles.streakBadge}>
-                <Ionicons name="flame" size={11} color="#FFFFFF" />
-                <Text style={styles.streakText}>{streakDays}d streak</Text>
-              </View>
             </View>
             <Text style={styles.pipMessage}>{pipMessage}</Text>
           </View>
@@ -335,27 +333,27 @@ export function AriseScreen() {
 
               <View style={styles.vitalityRow}>
                 <ConcentricRings
-                  outerPct={(nutritionTotals.activeBurn / 900) * 100}
-                  midPct={(hiitMinutes / 60) * 100}
-                  innerPct={(stepsCount / 10000) * 100}
+                  outerPct={workoutPct}
+                  midPct={fuelPct}
+                  innerPct={sleepPct}
                 />
                 <View style={styles.vitalityLegend}>
                   <VitalityMetric
-                    label="Active Burn"
-                    value={`${nutritionTotals.activeBurn} / 900 kcal`}
-                    pct={Math.min(100, Math.round((nutritionTotals.activeBurn / 900) * 100))}
+                    label="Workout"
+                    value={`${completedWorkoutSets} / ${totalWorkoutSets} sets`}
+                    pct={workoutPct}
                     tone="dark"
                   />
                   <VitalityMetric
-                    label="High Intensity"
-                    value={`${hiitMinutes} / 60 min`}
-                    pct={Math.min(100, Math.round((hiitMinutes / 60) * 100))}
+                    label="Fuel"
+                    value={`${nutritionTotals.kcal.toLocaleString()} / ${nutritionTotals.targetKcal.toLocaleString()} kcal`}
+                    pct={fuelPct}
                     tone="mid"
                   />
                   <VitalityMetric
-                    label="Dynamic Steps"
-                    value={`${stepsCount.toLocaleString()} / 10k`}
-                    pct={Math.min(100, Math.round((stepsCount / 10000) * 100))}
+                    label="Sleep Tracking"
+                    value={`${sleepHours}h / ${sleepTarget}h`}
+                    pct={sleepPct}
                     tone="light"
                   />
                 </View>
@@ -1226,20 +1224,6 @@ const styles = StyleSheet.create({
   pipName: {
     ...typography.micro,
     color: colors.textSecondary,
-  },
-  streakBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 3,
-    backgroundColor: colors.text,
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderRadius: radius.pill,
-  },
-  streakText: {
-    fontSize: 10,
-    fontFamily: 'SpaceGrotesk_700Bold', fontWeight: '700',
-    color: '#FFFFFF',
   },
   pipMessage: {
     fontSize: 13,
